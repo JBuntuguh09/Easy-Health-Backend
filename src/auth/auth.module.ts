@@ -15,15 +15,18 @@ import { EmailModule } from 'src/email/email.module';
 import { MessageModule } from 'src/message/message.module';
 import { JwtModule } from '@nestjs/jwt';
 import { JwtStrategy } from 'src/common/strategies/jwt.strategy';
+import { CarsModule } from 'src/cars/cars.module';
+import { Car } from 'src/cars/entities/car.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User, Person, Organization, Otp, Role, Message]),
+    TypeOrmModule.forFeature([User, Person, Organization, Otp, Role, Message, Car]),
     PassportModule,
     PersonModule,
     OtpModule,
     EmailModule,
     MessageModule,
+    CarsModule,
 
     //configure jwt
     JwtModule.register({})

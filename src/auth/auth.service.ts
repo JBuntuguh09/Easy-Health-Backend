@@ -33,6 +33,7 @@ import { generateSixCharPassword } from 'src/common/utils/Interface';
 import { ChannelEnum } from 'src/message/dto/create-message.dto';
 import { newUser, ResendMess } from 'src/common/template/messages';
 import { MessageService } from 'src/message/message.service';
+import { Car } from 'src/cars/entities/car.entity';
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 const NUMBERS = "0123456789";
@@ -50,6 +51,9 @@ export class AuthService {
 
     @InjectRepository(Person)
     private readonly personRepo: Repository<Person>,
+
+    @InjectRepository(Car)
+    private readonly carRepo: Repository<Car>,
 
     private readonly personService: PersonService,
     private readonly jwtService: JwtService,
@@ -157,6 +161,15 @@ export class AuthService {
       // Save user to database
       const savedUser = await this.userRepository.save(user);
 
+
+     for (const car of createUserDto.cars || []) {
+        const newCar = this.carRepo.create({
+          ...car,
+          user: { id: savedUser.id },
+          createdBy: userz?.username || "System"
+        });
+        await this.carRepo.save(newCar);
+      }
       // Prepare welcome email
       const emailDto: SendEmailDTO = {
         recipient: [savedUser.email],

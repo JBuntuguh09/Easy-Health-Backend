@@ -57,6 +57,21 @@ export class RegisterDto extends CreatePersonDto {
   personId?: number;
 
   // 👇 cars to be created
+  @ApiProperty({
+    description: "List of cars belonging to the user",
+    example: [
+      {
+        name: "Toyota Corolla",
+        make: "Toyota",
+        model: "Corolla",
+        year: 2022,
+        color: "Black",
+        fuelType: "Petrol",
+        userId: 1
+      }
+    ],
+    type: [CreateCarDto],
+  })
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => CreateCarDto)
