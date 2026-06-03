@@ -1,8 +1,9 @@
 // otp.controller.ts
 
-import { Body, Controller, Post, Delete, Param } from '@nestjs/common';
+import { Body, Controller, Post, Delete, Param, HttpCode, HttpStatus } from '@nestjs/common';
 import { OtpService } from './otp.service';
 import { OTPType } from 'src/common/enum/enums.enum';
+import { GenerateNewOtpDto, ValidateOtpDto } from './dto/create-otp.dto';
 
 @Controller('otp')
 export class OtpController {
@@ -33,5 +34,40 @@ export class OtpController {
   @Delete(':userId')
   async deleteOtp(@Param('userId') userId: number) {
     return this.otpService.deleteByUserId(userId);
+  }
+
+  @Post('generateAndSend')
+  @HttpCode(HttpStatus.OK)
+  async generateOtpAndSend(
+    @Body() dto: GenerateNewOtpDto,
+  ) {
+    await this.otpService.generateOtpAndSend(
+      dto.type || OTPType.OTP,
+      {
+        email: dto.email,
+        phone: dto.phone,
+      },
+    );
+
+    return {
+      success: true,
+      message: 'OTP sent successfully',
+    };
+  }
+
+  @Post('validateNew')
+  @HttpCode(HttpStatus.OK)
+  async validateNewOtp(
+    @Body() dto: ValidateOtpDto,
+  ) {
+    await this.otpService.validateNewOtp(
+      dto,
+    );
+
+    return {
+      success: true,
+      message:
+        'OTP verified successfully',
+    };
   }
 }

@@ -8,7 +8,7 @@ export class Otp {
     @PrimaryGeneratedColumn({name:"Otp_Id", type:'int'})
     id?: number;
 
-    @ManyToOne(()=>Person, {nullable:false})
+    @ManyToOne(()=>Person, {nullable:true, onDelete:'CASCADE'})
     @JoinColumn()
     person?: Person;
 
@@ -17,6 +17,12 @@ export class Otp {
 
     @Column({type:'enum', enum: OTPType})
     type?: OTPType;
+
+    @Column({ nullable: true })
+    email?: string;
+
+    @Column({ nullable: true })
+    phone?: string;
 
     @Column()
     expiresAt?: Date;
@@ -27,3 +33,5 @@ export class Otp {
     @CreateDateColumn()
     createdOn?: Date
 }
+
+
