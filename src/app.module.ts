@@ -17,6 +17,9 @@ import { ScheduleModule } from '@nestjs/schedule';
 import configuration from './common/config/configuration';
 import { CacheModule } from '@nestjs/cache-manager';
 import { CarsModule } from './cars/cars.module';
+import { StationModule } from './station/station.module';
+import { StationBranchModule } from './station-branch/station-branch.module';
+import { PriceHistoryModule } from './price-history/price-history.module';
 
 @Module({
   imports: [
@@ -52,7 +55,7 @@ import { CarsModule } from './cars/cars.module';
         synchronize: configService.get<boolean>('SYNCHRONIZE'),
       }), 
     }),
-    AuthModule, MessageModule, RoleModule, PersonModule, ActivityLogModule, OrganizationModule, ImagesModule, OtpModule, EmailModule, CarsModule],
+    AuthModule, MessageModule, RoleModule, PersonModule, ActivityLogModule, OrganizationModule, ImagesModule, OtpModule, EmailModule, CarsModule, StationModule, StationBranchModule, PriceHistoryModule],
   controllers: [AppController],
   providers: [AppService],
 })

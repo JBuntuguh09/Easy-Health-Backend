@@ -252,7 +252,7 @@ export class OtpService {
       const formattedPhone = this.formatPhone(phone);
 
       const data = {
-        sender: "IMM-AFLAO",
+        sender: "Adinkrah",
         message,
         recipients: [formattedPhone],
       };
