@@ -18,7 +18,7 @@ export class AuthController {
   @Post()
   @ApiOperation({ summary: 'Register new user' })
   @ApiResponse({ status: 201, description: 'User created successfully', type: User })
-  async create(@Body() dto: RegisterDto, userz: User): Promise<User> {
+  async create(@Body() dto: RegisterDto, userz: User): Promise<{ success: boolean; message: string; user: User; access_token: string }>   {
     return this.userService.create(dto, userz);
   }
 

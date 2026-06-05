@@ -94,7 +94,7 @@ export class AuthService {
   }
 
   /** --------------------- CREATE USER --------------------- */
-  async create(createUserDto: RegisterDto, userz: User): Promise<User> {
+  async create(createUserDto: RegisterDto, userz: User) : Promise<{ success: boolean; message: string; user: User; access_token: string }>  {
     // Check if user with email or username already exists
 
 
@@ -190,7 +190,15 @@ export class AuthService {
       // Send welcome email
       await this.emailService.sendEmail(emailDto, user);
 
-      return savedUser;
+      
+      const accessToken = this.generateAccessToken(savedUser);
+
+      return {
+        success: true,
+  message: 'User created successfully',
+        user: savedUser,
+        access_token: accessToken,
+      };
     } catch (error: any) {
       // 🔥 Handle Postgres unique constraint
       if (error instanceof QueryFailedError) {
@@ -397,14 +405,18 @@ await this.personRepo.save(person); // 🔥 THIS IS THE FIX
   private generateAccessToken(user: User): string {
     return this.jwtService.sign(
       { email: user.email, personId: user.person?.id || null, userId: user.id },
-      { secret: process.env.API_SECRET, expiresIn: '1d' },
+      { secret: process.env.API_SECRET, 
+        expiresIn: '60d'
+       },
     );
   }
 
   private generateRefreshToken(user: User): string {
     return this.jwtService.sign(
       { userId: user.id },
-      { secret: `refresh0909${process.env.API_SECRET}`, expiresIn: '1d' },
+      { secret: `refresh0909${process.env.API_SECRET}`, 
+        expiresIn: '60d'
+       },
     );
   }
 
@@ -595,7 +607,12 @@ await this.personRepo.save(person); // 🔥 THIS IS THE FIX
 
   
 
-
+logout() {
+  return {
+    success: true,
+    message: 'Logged out successfully',
+  };
+}
 
 
 
