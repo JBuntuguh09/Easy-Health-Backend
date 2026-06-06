@@ -75,8 +75,11 @@ export class StationBranch {
   managerName?: string;
 
 
-  @Column({name: "Has_Fuel", type: 'boolean',  default: false })
-  hasFuel?: boolean;
+  @Column({name: "Has_Super", type: 'boolean',  default: false })
+  hasSuper?: boolean;
+
+  @Column({name: "Has_Diesel", type: 'boolean',  default: false })
+  hasDiesel?: boolean;
 
   @Column({name: "Has_Gas", type: 'boolean', default: false })
   hasGas?: boolean;
@@ -92,11 +95,13 @@ export class StationBranch {
 
   @Column({ nullable: true })
   fuelTypes?: string;
-  // Example: Petrol,Diesel,Premium
-  @Column({name: "Petrol_Price", type: "decimal", precision: 10, scale: 2, nullable: true })
-    petrolPrice?: number;
+  // Example: Super,Diesel,Gas
+  @Column({name: "Super_Price", type: "decimal", precision: 10, scale: 2, nullable: true })
+    superPrice?: number;
     @Column({name: "Diesel_Price", type: "decimal", precision: 10, scale: 2, nullable: true })
     dieselPrice?: number;
+    @Column({name: "Gas_Price", type: "decimal", precision: 10, scale: 2, nullable: true })
+    gasPrice?: number;
 
 
   @Column({name:"Last_Updated", type: "timestamp", default: () => "CURRENT_TIMESTAMP" })

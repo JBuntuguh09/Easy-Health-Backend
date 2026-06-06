@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 
 import { StationBranchService } from './station-branch.service';
-import { CreateStationBranchDto } from './dto/create-station-branch.dto';
+import { CreateStationBranchDto, NearbyFuelDto } from './dto/create-station-branch.dto';
 import { UpdateStationBranchDto } from './dto/update-station-branch.dto';
 import { ApiQuery } from '@nestjs/swagger';
 
@@ -114,6 +114,12 @@ findNearest(
     limit ? Number(limit) : 10,
   );
 }
+@Get('nearest-cheapest')
+  async getNearestCheapest(
+    @Query() dto: NearbyFuelDto,
+  ) {
+    return this.stationBranchService.getNearestCheapest(dto);
+  }
 
   @Get(':id')
   findOne(

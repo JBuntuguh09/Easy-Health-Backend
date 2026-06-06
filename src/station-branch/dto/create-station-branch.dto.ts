@@ -106,7 +106,14 @@ export class CreateStationBranchDto {
   })
   @IsOptional()
   @IsBoolean()
-  hasFuel?: boolean;
+  hasSuper?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+  })
+  @IsOptional()
+  @IsBoolean()
+  hasDiesel?: boolean;
 
   @ApiPropertyOptional({
     example: false,
@@ -150,10 +157,17 @@ export class CreateStationBranchDto {
   })
   @IsOptional()
   @IsNumber()
-  petrolPrice?: number;
+  superPrice?: number;
 
   @ApiPropertyOptional({
-    example: 15.49,
+    example: 13.49,
+  })
+  @IsOptional()
+  @IsNumber()
+  gasPrice?: number;
+
+  @ApiPropertyOptional({
+    example: 13.49,
   })
   @IsOptional()
   @IsNumber()
@@ -179,4 +193,48 @@ export class CreateStationBranchDto {
   @IsOptional()
   @IsString()
   updatedBy?: string;
+}
+
+
+import {
+  IsLatitude,
+  IsLongitude,
+  IsIn,
+  IsInt,
+  Min,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+
+export class NearbyFuelDto {
+  @ApiPropertyOptional({
+    example: 5.6402,
+    description: 'Latitude coordinate',
+  })
+  @Type(() => Number)
+  @IsLatitude()
+  latitude?: number;
+
+  @ApiPropertyOptional({
+    example: -0.1547,
+    description: 'Longitude coordinate',
+  })
+  @Type(() => Number)
+  @IsLongitude()
+  longitude?: number;
+
+  @ApiPropertyOptional({
+    example: 'petrol',
+    description: 'Fuel type to filter by (petrol, diesel, gas, super)',
+  })
+  @IsIn(['petrol', 'diesel', 'gas', 'super'])
+  type?: string;
+
+  @ApiPropertyOptional({
+    example: 10,
+    description: 'Number of results to return',
+  })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  limit?: number;
 }

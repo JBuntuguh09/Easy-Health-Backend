@@ -6,7 +6,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { StationBranch } from './entities/station-branch.entity';
-import { CreateStationBranchDto } from './dto/create-station-branch.dto';
+import { CreateStationBranchDto, NearbyFuelDto } from './dto/create-station-branch.dto';
 import { UpdateStationBranchDto } from './dto/update-station-branch.dto';
 
 @Injectable()
@@ -19,6 +19,7 @@ export class StationBranchService {
   async create(dto: CreateStationBranchDto) {
     const branch = this.stationBranchRepository.create({
       ...dto,
+      station: { id: dto.stationId },
       lastUpdated: new Date().toISOString(),
     });
 
@@ -52,11 +53,11 @@ export class StationBranchService {
     qb.andWhere(
       `
       (
-        branch.branchName LIKE :search
-        OR branch.city LIKE :search
-        OR branch.region LIKE :search
-        OR branch.country LIKE :search
-        OR station.name LIKE :search
+        branch.branchName ILIKE :search
+        OR branch.city ILIKE :search
+        OR branch.region ILIKE :search
+        OR branch.country ILIKE :search
+        OR station.name ILIKE :search
       )
     `,
       {
@@ -195,6 +196,91 @@ export class StationBranchService {
       ).toFixed(2),
     }),
   );
+}
+
+
+async getNearestCheapest(dto: NearbyFuelDto) {
+  const {
+    latitude,
+    longitude,
+    type = 'super',
+    limit,
+  } = dto;
+
+  let priceColumn = 'branch.superPrice';
+
+  switch (type?.toLowerCase()) {
+    case 'diesel':
+      priceColumn = 'branch.dieselPrice';
+      break;
+
+    case 'gas':
+      priceColumn = 'branch.gasPrice';
+      break;
+    
+      case 'super':
+      priceColumn = 'branch.superPrice';
+      break;
+
+    default:
+      priceColumn = 'branch.superPrice';
+  }
+
+  const results = await this.stationBranchRepository
+    .createQueryBuilder('branch')
+    .leftJoinAndSelect('branch.station', 'station')
+
+    .addSelect(
+      `
+      (
+        6371 *
+        acos(
+          cos(radians(:latitude))
+          * cos(radians(branch.latitude))
+          * cos(
+              radians(branch.longitude)
+              - radians(:longitude)
+            )
+          + sin(radians(:latitude))
+          * sin(radians(branch.latitude))
+        )
+      )
+      `,
+      'distance',
+    )
+
+    .where('branch.status = :status', {
+      status: 'Active',
+    })
+
+    .andWhere(`${priceColumn} IS NOT NULL`)
+
+    .setParameters({
+      latitude,
+      longitude,
+    })
+
+    .orderBy(priceColumn, 'ASC')
+    .addOrderBy('distance', 'ASC')
+
+    .limit(limit)
+
+    .getRawAndEntities();
+
+  return results.entities.map((branch, index) => ({
+    ...branch,
+    distanceKm: Number(
+      results.raw[index].distance,
+    ).toFixed(2),
+    price:
+      type === 'diesel'
+        ? branch.dieselPrice
+        : type === 'gas'
+        ? branch.gasPrice
+          : type === 'super'
+        ? branch.superPrice
+        : branch.superPrice,
+  }));
 }
 
 }
