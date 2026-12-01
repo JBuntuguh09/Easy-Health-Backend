@@ -8,8 +8,7 @@ import { Role } from 'src/role/entities/role.entity';
 import { Message } from 'src/message/entities/message.entity';
 
 @Module({
-   imports: [
-    TypeOrmModule.forFeature([Organization, Person, Role, Message])],
+  imports: [TypeOrmModule.forFeature([Organization, Person, Role, Message])],
   controllers: [OrganizationController],
   providers: [OrganizationService],
 })

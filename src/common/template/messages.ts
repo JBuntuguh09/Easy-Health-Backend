@@ -1,9 +1,10 @@
-export const newUser =(name: string,
-    username: string,
-    email: string,
-    pword: string
-)=>{
-    return `<div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+export const newUser = (
+  name: string,
+  username: string,
+  email: string,
+  pword: string,
+) => {
+  return `<div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
 
       <h2 style="color: #2c3e50;">Welcome to IMMILAC Aflao! 🎉</h2>
 
@@ -53,21 +54,21 @@ export const newUser =(name: string,
         <a href="https://shorturl.at/aie6b">IMMILAC Aflao</a>
       </p>
 
-    </div>`
-}
+    </div>`;
+};
 
 export const ResendMess = (
   name: string,
   username: string,
   email: string,
-  pword: string
+  pword: string,
 ) => {
   return `<div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
 
     <h2 style="color: #2c3e50;">Hohoe Smart City – Login Reset Request 🔐</h2>
 
     <p>
-      Hello <strong>${name ?? ""}</strong>,
+      Hello <strong>${name ?? ''}</strong>,
     </p>
 
     <p>
@@ -114,14 +115,14 @@ export const ResendMess = (
   </div>`;
 };
 
-
-export const newCollector =(fname: string, 
-    lname:string,
-    username: string,
-    email: string,
-    pword: string
-)=>{
-    return `<div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+export const newCollector = (
+  fname: string,
+  lname: string,
+  username: string,
+  email: string,
+  pword: string,
+) => {
+  return `<div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
 
       <h2 style="color: #2c3e50;">Welcome to Hohoe Smart City! 🎉</h2>
 
@@ -173,5 +174,5 @@ export const newCollector =(fname: string,
         <a href="https://hohoe.smartcitygh.com">https://hohoe.smartcitygh.com</a>
       </p>
 
-    </div>`
-}
+    </div>`;
+};

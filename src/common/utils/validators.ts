@@ -4,9 +4,7 @@ import {
 } from 'class-validator';
 
 @ValidatorConstraint({ name: 'emailOrPhone' })
-export class EmailOrPhoneValidator
-  implements ValidatorConstraintInterface
-{
+export class EmailOrPhoneValidator implements ValidatorConstraintInterface {
   validate(_: any, args: any) {
     const dto = args.object;
 

@@ -3,15 +3,13 @@ import {
   ExecutionContext,
   Injectable,
   NestInterceptor,
-} from "@nestjs/common";
-import { Observable, tap, catchError, throwError } from "rxjs";
-import { ActivityLogService } from "./activity-log.service";
+} from '@nestjs/common';
+import { Observable, tap, catchError, throwError } from 'rxjs';
+import { ActivityLogService } from './activity-log.service';
 
 @Injectable()
 export class ActivityLogInterceptor implements NestInterceptor {
-  constructor(
-    private readonly logService: ActivityLogService,
-  ) {}
+  constructor(private readonly logService: ActivityLogService) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const startTime = Date.now();
@@ -22,9 +20,8 @@ export class ActivityLogInterceptor implements NestInterceptor {
     const url = request.originalUrl || request.url;
     const user = request.user;
     const ip =
-      request.headers["x-forwarded-for"] ||
-      request.socket?.remoteAddress;
-    const userAgent = request.headers["user-agent"];
+      request.headers['x-forwarded-for'] || request.socket?.remoteAddress;
+    const userAgent = request.headers['user-agent'];
     const route = request.route?.path || null;
 
     return next.handle().pipe(
@@ -39,10 +36,10 @@ export class ActivityLogInterceptor implements NestInterceptor {
             statusCode: response.statusCode?.toString(),
             ipAddress: ip?.toString(),
             route,
-            result: "success",
+            result: 'success',
             responseTime: `${Date.now() - startTime}ms`,
             user,
-            createdBy: user?.username || "system",
+            createdBy: user?.username || 'system',
           });
         });
       }),
@@ -54,13 +51,13 @@ export class ActivityLogInterceptor implements NestInterceptor {
             url,
             method,
             userAgent,
-            statusCode: error?.status?.toString() || "500",
+            statusCode: error?.status?.toString() || '500',
             ipAddress: ip?.toString(),
             route,
-            result: "failure",
+            result: 'failure',
             responseTime: `${Date.now() - startTime}ms`,
             user,
-            createdBy: user?.username || "system",
+            createdBy: user?.username || 'system',
           });
         });
 

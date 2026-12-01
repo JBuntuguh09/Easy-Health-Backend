@@ -9,13 +9,13 @@ import { Organization } from 'src/organization/entities/organization.entity';
 import { JwtModule } from '@nestjs/jwt';
 
 @Module({
-  imports:[
-      TypeOrmModule.forFeature([Message, User, Organization]),
-      PassportModule,
+  imports: [
+    TypeOrmModule.forFeature([Message, User, Organization]),
+    PassportModule,
     MessageModule,
     //configure jwt
-    JwtModule.register({})
-    ],
+    JwtModule.register({}),
+  ],
   controllers: [MessageController],
   providers: [MessageService],
   exports: [MessageService],

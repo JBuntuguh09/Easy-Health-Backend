@@ -1,7 +1,15 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsInt, Min, IsString, isString, IsEnum, IsNumberString } from 'class-validator';
+import {
+  IsOptional,
+  IsInt,
+  Min,
+  IsString,
+  isString,
+  IsEnum,
+  IsNumberString,
+} from 'class-validator';
 import { Type } from 'class-transformer';
-import {  TransactionStatusEnum } from '../enum/enums.enum';
+import { TransactionStatusEnum } from '../enum/enums.enum';
 
 export class PaginationQueryDto {
   @ApiPropertyOptional({ example: 1 })
@@ -23,23 +31,22 @@ export class PaginationQueryDto {
   @IsString()
   status?: string;
 
-  @ApiPropertyOptional({ example: '886-0793-0152-1', description: 'Search by...' })
+  @ApiPropertyOptional({
+    example: '886-0793-0152-1',
+    description: 'Search by...',
+  })
   @IsOptional()
   @IsString()
   search?: string;
 
-  @ApiPropertyOptional({example:1, description:'Filter by region id'})
+  @ApiPropertyOptional({ example: 1, description: 'Filter by region id' })
   @IsOptional()
   regionId: number;
-  
-  @ApiPropertyOptional({example:1, description:'Filter by assembly id'})
+
+  @ApiPropertyOptional({ example: 1, description: 'Filter by assembly id' })
   @IsOptional()
   assemblyId: number;
-  
-
-
 }
-
 
 export class FinanceFilterDto {
   @ApiPropertyOptional()
@@ -62,78 +69,71 @@ export class FinanceFilterDto {
   @IsEnum(TransactionStatusEnum)
   transactionStatus?: TransactionStatusEnum;
 
-
-
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
   status?: string;
 
   @ApiPropertyOptional()
-  page?: number ;
+  page?: number;
 
   @ApiPropertyOptional()
   limit?: number;
 
   @ApiPropertyOptional({ example: 1 })
-  @IsOptional() 
+  @IsOptional()
   @IsInt()
-    zoneId?: number;
+  zoneId?: number;
 
-    @ApiPropertyOptional({ example: 'Zone A' })
-    @IsOptional()
-    @IsString()
-    zoneName?: string;
+  @ApiPropertyOptional({ example: 'Zone A' })
+  @IsOptional()
+  @IsString()
+  zoneName?: string;
 
-    @ApiPropertyOptional({example:"2025"})
-    @IsOptional()
-    @IsString()
-    year?: string;
-      @ApiPropertyOptional({example:"1"})
-    @IsOptional()
-    propertyRateId?: string;
+  @ApiPropertyOptional({ example: '2025' })
+  @IsOptional()
+  @IsString()
+  year?: string;
+  @ApiPropertyOptional({ example: '1' })
+  @IsOptional()
+  propertyRateId?: string;
 
-    @ApiPropertyOptional({example:"2"})
-    @IsOptional()
-    operatingPermitId?: string;
+  @ApiPropertyOptional({ example: '2' })
+  @IsOptional()
+  operatingPermitId?: string;
 
-    @ApiPropertyOptional({example: "3"})
-    @IsOptional()
-    otherRevenueId?: string;
+  @ApiPropertyOptional({ example: '3' })
+  @IsOptional()
+  otherRevenueId?: string;
 
-    @ApiPropertyOptional({ example: '2025-01-01' })
-    @IsOptional()
-    @IsString()
-    startDate?: string;
+  @ApiPropertyOptional({ example: '2025-01-01' })
+  @IsOptional()
+  @IsString()
+  startDate?: string;
 
-    @ApiPropertyOptional({ example: '2025-12-31' })
-    @IsOptional()
-    @IsString()
-    endDate?: string;
+  @ApiPropertyOptional({ example: '2025-12-31' })
+  @IsOptional()
+  @IsString()
+  endDate?: string;
 
-    @ApiPropertyOptional({ example: 'Successful' })
-    @IsOptional()
-    @IsString()
-    deliveryStatus?: string;
+  @ApiPropertyOptional({ example: 'Successful' })
+  @IsOptional()
+  @IsString()
+  deliveryStatus?: string;
 
-    // @ApiPropertyOptional({ example: 1 })
-    // @IsInt()
-    // electoralAreaId: number;
+  // @ApiPropertyOptional({ example: 1 })
+  // @IsInt()
+  // electoralAreaId: number;
 
-    // @ApiPropertyOptional({ example: 'Area 1' })
-    // @IsString()
-    // electoralAreaName: string;
+  // @ApiPropertyOptional({ example: 'Area 1' })
+  // @IsString()
+  // electoralAreaName: string;
 
-    // @ApiPropertyOptional({ example: 1 })
-    // @IsInt()
-    // communityId: number;
+  // @ApiPropertyOptional({ example: 1 })
+  // @IsInt()
+  // communityId: number;
 
-    // @ApiPropertyOptional({ example: 'Community 1' })
-    // @IsString()
-    // communityName: string;
-  
+  // @ApiPropertyOptional({ example: 'Community 1' })
+  // @IsString()
+  // communityName: string;
 }
-
-
-
-

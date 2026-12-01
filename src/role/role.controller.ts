@@ -8,38 +8,43 @@ import {
   Delete,
   Query,
   UseGuards,
-} from "@nestjs/common";
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiBearerAuth } from "@nestjs/swagger";
-import { RoleService } from "./role.service";
-import { CreateRoleDto, CreateRoleDtoPerm } from "./dto/create-role.dto"
-import { UpdateRoleDto } from "./dto/update-role.dto";
-import { CurrentUser } from "src/common/decorators/current-user.decorators";
-import { User } from "src/auth/entities/user.entity";
-import { JwtAuthGuard } from "src/common/gaurds/jwt-auth.guard";
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiQuery,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
+import { RoleService } from './role.service';
+import { CreateRoleDto, CreateRoleDtoPerm } from './dto/create-role.dto';
+import { UpdateRoleDto } from './dto/update-role.dto';
+import { CurrentUser } from 'src/common/decorators/current-user.decorators';
+import { User } from 'src/auth/entities/user.entity';
+import { JwtAuthGuard } from 'src/common/gaurds/jwt-auth.guard';
 
-@ApiTags("Roles")
+@ApiTags('Roles')
 @ApiBearerAuth('access-token')
-@Controller("roles")
+@Controller('roles')
 export class RoleController {
   constructor(private readonly roleService: RoleService) {}
 
   // Standard create
   @Post()
-  @ApiOperation({ summary: "Create a role" })
+  @ApiOperation({ summary: 'Create a role' })
   create(@Body() dto: CreateRoleDto) {
     return this.roleService.create(dto);
   }
 
   // Create role with permissions
-  
-  @Post("with-permissions")
+
+  @Post('with-permissions')
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: "Create a role with permissions" })
+  @ApiOperation({ summary: 'Create a role with permissions' })
   createWithPermissions(
     @Body() dto: CreateRoleDtoPerm,
     @CurrentUser() user: User,
   ) {
- 
     return this.roleService.createWith(dto, user);
   }
 
@@ -59,36 +64,34 @@ export class RoleController {
     @Query('search') search?: string,
     @Query('addCollectors') addCollectors?: string,
   ) {
-    
     return this.roleService.findAll(
       page ? Number(page) : undefined,
       limit ? Number(limit) : undefined,
       assemblyId ? Number(assemblyId) : undefined,
       regionId ? Number(regionId) : undefined,
-      search ,
-      addCollectors
-    )
+      search,
+      addCollectors,
+    );
   }
 
-
   // List all roles with permissions
-  @Get("with-permissions")
-  @ApiOperation({ summary: "Get all roles with permissions" })
+  @Get('with-permissions')
+  @ApiOperation({ summary: 'Get all roles with permissions' })
   findAllWithPermissions() {
     return this.roleService.findAllWithPermissions();
   }
 
   // Get single role
-  @Get(":id")
-  @ApiOperation({ summary: "Get role by ID" })
-  findOne(@Param("id") id: number) {
+  @Get(':id')
+  @ApiOperation({ summary: 'Get role by ID' })
+  findOne(@Param('id') id: number) {
     return this.roleService.findOne(+id);
   }
 
   // Get role with permissions
-  @Get(":id/with-permissions")
-  @ApiOperation({ summary: "Get role with permissions by ID" })
-  findOneWithPermissions(@Param("id") id: number) {
+  @Get(':id/with-permissions')
+  @ApiOperation({ summary: 'Get role with permissions by ID' })
+  findOneWithPermissions(@Param('id') id: number) {
     return this.roleService.findOneWithPermissions(+id);
   }
 
@@ -100,9 +103,9 @@ export class RoleController {
   // }
 
   // Standard update
-  @Patch(":id")
-  @ApiOperation({ summary: "Update role" })
-  update(@Param("id") id: number, @Body() dto: UpdateRoleDto) {
+  @Patch(':id')
+  @ApiOperation({ summary: 'Update role' })
+  update(@Param('id') id: number, @Body() dto: UpdateRoleDto) {
     return this.roleService.update(+id, dto);
   }
 
@@ -118,9 +121,9 @@ export class RoleController {
   // }
 
   // Delete role
-  @Delete(":id")
-  @ApiOperation({ summary: "Delete role" })
-  remove(@Param("id") id: number) {
+  @Delete(':id')
+  @ApiOperation({ summary: 'Delete role' })
+  remove(@Param('id') id: number) {
     return this.roleService.remove(+id);
   }
 }

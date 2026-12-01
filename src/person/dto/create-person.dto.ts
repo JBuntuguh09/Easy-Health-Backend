@@ -1,64 +1,208 @@
-import { ApiProperty, PartialType } from '@nestjs/swagger';
-import { IsEmail, IsOptional, IsString, Length } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import { IsEmail, IsEnum, IsOptional, IsString } from 'class-validator';
 import { Type } from 'class-transformer';
-import {
-
-  IsNumber,
-  Min,
-} from 'class-validator';
+import { IsDateString, IsNumber, Min } from 'class-validator';
+import { StatusType } from 'src/common/enum/enums.enum';
 
 export class CreatePersonDto {
-  @ApiProperty({ example: 'John Doe', description: 'Name of the person' })
+  @ApiPropertyOptional({
+    example: 'PSN-0005',
+  })
+  @IsOptional()
   @IsString()
-  @Length(1, 100)
-  name?: string;
+  code?: string;
 
+  @ApiPropertyOptional({
+    example: 'MR',
+  })
+  @IsOptional()
+  @IsString()
+  title?: string;
 
+  @ApiPropertyOptional({
+    example: 'Kwame',
+  })
+  @IsOptional()
+  @IsString()
+  firstName?: string;
 
-  @ApiProperty({ example: 'john.doe@example.com', description: 'Email address' })
+  @ApiPropertyOptional({
+    example: 'Kofi',
+  })
+  @IsOptional()
+  @IsString()
+  middleName?: string;
+
+  @ApiPropertyOptional({
+    example: 'Mensah',
+  })
+  @IsOptional()
+  @IsString()
+  lastName?: string;
+
+  @ApiPropertyOptional({
+    example: 'kwame.mensah@gmail.com',
+  })
+  @IsOptional()
   @IsEmail()
   email?: string;
 
-  @ApiProperty({ example: '+233245678901', required: false })
+  @ApiPropertyOptional({
+    example: '+233241234567',
+  })
   @IsOptional()
   @IsString()
-  @Length(0, 15)
   phoneNumber?: string;
 
-
-  @ApiProperty({ example: 2, description: 'Organization ID reference' })
-  @IsOptional()
-  organizationId?: number;
-
-
-  @ApiProperty({ example: 3, description: 'Image ID reference' })
-  @IsOptional()
-  imageId?: number;
-
-  @ApiProperty({ example: 'Active', description: 'Status of the person', default: 'Active', required: false })
+  @ApiPropertyOptional({
+    example: '+233201234567',
+  })
   @IsOptional()
   @IsString()
-  status?: string;
+  phoneNumber2?: string;
 
-@ApiProperty({   example: 'Admin', required: false })
-    @IsOptional()
-    @IsString()
-    createdBy?: string;
+  @ApiPropertyOptional({
+    example: 'Accra Ghana',
+  })
+  @IsOptional()
+  @IsString()
+  address?: string;
 
-    @ApiProperty({ example: 'Admin', required: false })
-    @IsOptional()
-    @IsString()
-    updatedBy?: string;
+  @ApiPropertyOptional({
+    example: 'Accra',
+  })
+  @IsOptional()
+  @IsString()
+  city?: string;
+
+  @ApiPropertyOptional({
+    example: 'Greater Accra',
+  })
+  @IsOptional()
+  @IsString()
+  region?: string;
+
+  @ApiPropertyOptional({
+    example: 'Ghana',
+  })
+  @IsOptional()
+  @IsString()
+  country?: string;
+
+  @ApiPropertyOptional({
+    example: 'GA-123-4567',
+  })
+  @IsOptional()
+  @IsString()
+  digitalAddress?: string;
+
+  @ApiPropertyOptional({
+    example: 'Near Accra Mall',
+  })
+  @IsOptional()
+  @IsString()
+  nearestLandmark?: string;
+
+  @ApiPropertyOptional({
+    example: 'Christian',
+  })
+  @IsOptional()
+  @IsString()
+  religion?: string;
+
+  @ApiPropertyOptional({
+    example: 'Male',
+    enum: ['Male', 'Female'],
+  })
+  @IsOptional()
+  @IsString()
+  gender?: string;
+
+  @ApiPropertyOptional({
+    example: '2005-05-20',
+  })
+  @IsOptional()
+  @IsDateString()
+  dateOfBirth?: Date;
+
+  @ApiPropertyOptional({
+    example: 'Ghanaian',
+  })
+  @IsOptional()
+  @IsString()
+  nationality?: string;
+
+  @ApiPropertyOptional({
+    example: 'Married',
+  })
+  @IsOptional()
+  @IsString()
+  maritalStatus?: string;
+
+  // @ApiPropertyOptional({
+  //   example:"Teacher",
+  // })
+  // @IsOptional()
+  // @IsString()
+  // occupation?: string;
+
+  @ApiPropertyOptional({
+    example: 'GHA-123456789',
+  })
+  @IsOptional()
+  @IsString()
+  nationalId?: string;
+
+  @ApiPropertyOptional({
+    example: false,
+  })
+  @IsOptional()
+  verifyIdentity?: boolean;
+
+  @ApiPropertyOptional({
+    example: 1,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  imageId?: number;
+
+  @ApiPropertyOptional({
+    example: StatusType.Active,
+  })
+  @IsOptional()
+  @IsEnum(StatusType)
+  status?: StatusType;
+
+  @ApiPropertyOptional({
+    example: 'admin',
+  })
+  @IsOptional()
+  @IsString()
+  createdBy?: string;
+
+  @ApiPropertyOptional({
+    example: 'admin',
+  })
+  @IsOptional()
+  @IsString()
+  updatedBy?: string;
 }
 export class UpdatePersonDto extends PartialType(CreatePersonDto) {}
 
-
-export class InsertBulkDTO{
+export class InsertBulkDTO {
   @ApiProperty({ example: 'JACK' })
   @IsString()
-  NAME?: string;
- 
-  
+  FIRSTNAME?: string;
+
+  @ApiProperty({ example: 'JACK' })
+  @IsString()
+  MIDDLENAME?: string;
+
+  @ApiProperty({ example: 'JACK' })
+  @IsString()
+  LASTNAME?: string;
+
   @ApiProperty({ example: '0542555678' })
   @IsString()
   CONTACT?: string;
@@ -66,16 +210,11 @@ export class InsertBulkDTO{
   @ApiProperty({ example: '027727277' })
   @IsString()
   CONTACT_2?: string;
-  
+
   @ApiProperty({ example: 'FEMALE' })
   @IsString()
   GENDER?: string;
-
-  
-
-
 }
-
 
 export class FindPersonDto {
   /**

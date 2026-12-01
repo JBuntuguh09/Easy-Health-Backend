@@ -10,13 +10,15 @@ export class CloudinaryService {
 
   uploadFile(file: Express.Multer.File): Promise<UploadApiResponse> {
     return new Promise((resolve, reject) => {
-      this.cloudinary.uploader.upload_stream(
-        { folder: 'rev-collect', resource_type: 'auto' },
-        (error: UploadApiErrorResponse, result: UploadApiResponse) => {
-          if (error) return reject(error);
-          resolve(result);
-        },
-      ).end(file.buffer);
+      this.cloudinary.uploader
+        .upload_stream(
+          { folder: 'rev-collect', resource_type: 'auto' },
+          (error: UploadApiErrorResponse, result: UploadApiResponse) => {
+            if (error) return reject(error);
+            resolve(result);
+          },
+        )
+        .end(file.buffer);
     });
   }
 

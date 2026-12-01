@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Otp } from './entities/otp.entity';
 import { MoreThan, Repository } from 'typeorm';
@@ -21,12 +25,13 @@ export class OtpService {
     private readonly configService: ConfigService,
   ) {}
 
-    private readonly baseUrl = process.env.ARKESAL_BASE_URL || "https://sms.arkesel.com/sms/api?action=send-sms";
-    private readonly apiKey = process.env.ARKESAL_API_KEY;
+  private readonly baseUrl =
+    process.env.ARKESAL_BASE_URL ||
+    'https://sms.arkesel.com/sms/api?action=send-sms';
+  private readonly apiKey = process.env.ARKESAL_API_KEY;
 
   /* ================= GENERATE OTP ================= */
-  async generateOtp(person: Person, type: OTPType) {
-  
+  async generateOtp(person: Person, type: OTPType): Promise<string> {
     if (type === OTPType.OTP) {
       const otp = crypto.randomInt(100000, 999999).toString();
       const hashedOtp = await bcrypt.hash(otp, 10);
@@ -41,7 +46,7 @@ export class OtpService {
           'An OTP has already been sent. Please wait before requesting a new one.',
         );
       }
-      if(existing?.repeats && existing.repeats >= 2) {
+      if (existing?.repeats && existing.repeats >= 2) {
         throw new BadRequestException(
           'You have exceeded the maximum number of OTP requests. Please contact admin or electoral commission for manual sign up.',
         );
@@ -63,9 +68,8 @@ export class OtpService {
         );
       }
 
-      return {
-        message: 'OTP generated successfully'
-      };
+      // Plain code for the caller to send; only the hash is stored
+      return otp;
     }
 
     if (type === OTPType.RESET_PASSWORD) {
@@ -96,12 +100,10 @@ export class OtpService {
     });
 
     if (!validToken) {
-      throw new BadRequestException(
-        'OTP has expired. Request a new one.',
-      );
+      throw new BadRequestException('OTP has expired. Request a new one.');
     }
 
-    const matches = await bcrypt.compare(token, validToken.token || "");
+    const matches = await bcrypt.compare(token, validToken.token || '');
 
     if (!matches) {
       throw new BadRequestException('Invalid OTP. Please try again.');
@@ -138,139 +140,118 @@ export class OtpService {
     return `Successfully deleted OTP(s) for user ${userId}`;
   }
 
-
-   async generateOtpAndSend(
-  type: OTPType,
-  options: {
-    phone?: string;
-    email?: string;
-  },
-): Promise<{
-  success: boolean;
-  expiresIn: number;
-}> {
-  if (!options.phone && !options.email) {
-    throw new BadRequestException(
-      'Either phone or email is required',
-    );
-  }
-
-  // Rate limiting (1 minute)
-  const recentOtp = await this.otpRepository.findOne({
-    where: [
-      {
-        phone: options.phone,
-        type,
-      },
-      {
-        email: options.email,
-        type,
-      },
-    ],
-    order: {
-      createdOn: 'DESC',
+  async generateOtpAndSend(
+    type: OTPType,
+    options: {
+      phone?: string;
+      email?: string;
     },
-  });
+  ): Promise<{
+    success: boolean;
+    expiresIn: number;
+  }> {
+    if (!options.phone && !options.email) {
+      throw new BadRequestException('Either phone or email is required');
+    }
 
-  if (
-    recentOtp &&
-    recentOtp.createdOn &&
-    Date.now() - new Date(recentOtp.createdOn).getTime() <
-      60 * 1000
-  ) {
-    throw new BadRequestException(
-      'Please wait before requesting another OTP',
-    );
-  }
+    // Rate limiting (1 minute)
+    const recentOtp = await this.otpRepository.findOne({
+      where: [
+        {
+          phone: options.phone,
+          type,
+        },
+        {
+          email: options.email,
+          type,
+        },
+      ],
+      order: {
+        createdOn: 'DESC',
+      },
+    });
 
-  const otp = Math.floor(
-    100000 + Math.random() * 900000,
-  ).toString();
+    if (
+      recentOtp &&
+      recentOtp.createdOn &&
+      Date.now() - new Date(recentOtp.createdOn).getTime() < 60 * 1000
+    ) {
+      throw new BadRequestException(
+        'Please wait before requesting another OTP',
+      );
+    }
 
-  const hashedOtp = await bcrypt.hash(otp, 10);
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
-  const expiresAt = new Date(
-    Date.now() + 5 * 60 * 1000,
-  );
+    const hashedOtp = await bcrypt.hash(otp, 10);
 
-  await this.otpRepository
-    .createQueryBuilder()
-    .delete()
-    .from(Otp)
-    .where(
-      '(phone = :phone OR email = :email) AND type = :type',
-      {
+    const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+
+    await this.otpRepository
+      .createQueryBuilder()
+      .delete()
+      .from(Otp)
+      .where('(phone = :phone OR email = :email) AND type = :type', {
         phone: options.phone,
         email: options.email,
         type,
-      },
-    )
-    .execute();
+      })
+      .execute();
 
-  await this.otpRepository.save({
-    phone: options.phone,
-    email: options.email,
-    token: hashedOtp,
-    type,
-    expiresAt,
-    repeats: 0,
-  });
+    await this.otpRepository.save({
+      phone: options.phone,
+      email: options.email,
+      token: hashedOtp,
+      type,
+      expiresAt,
+      repeats: 0,
+    });
 
-  const message =
-    `Your verification code is ${otp}. ` +
-    `It expires in 5 minutes.`;
+    const message =
+      `Your verification code is ${otp}. ` + `It expires in 5 minutes.`;
 
-  const tasks: Promise<any>[] = [];
+    const tasks: Promise<any>[] = [];
 
-  if (options.phone) {
-    tasks.push(
-      this.sendSms(options.phone, message),
-    );
+    if (options.phone) {
+      tasks.push(this.sendSms(options.phone, message));
+    }
+
+    if (options.email) {
+      tasks.push(this.sendEmail(options.email, 'Verification Code', message));
+    }
+
+    await Promise.all(tasks);
+
+    return {
+      success: true,
+      expiresIn: 300,
+    };
   }
 
-  if (options.email) {
-    tasks.push(
-      this.sendEmail(
-        options.email,
-        'Verification Code',
-        message,
-      ),
-    );
-  }
-
-  await Promise.all(tasks);
-
-  return {
-    success: true,
-    expiresIn: 300,
-  };
-}
-
-  private async sendSms(phone: string, message: string): Promise<{ success: boolean; data?: any }> {
-   
+  private async sendSms(
+    phone: string,
+    message: string,
+  ): Promise<{ success: boolean; data?: any }> {
     try {
       const formattedPhone = this.formatPhone(phone);
 
       const data = {
-        sender: "Adinkrah",
+        sender: 'Adinkrah',
         message,
         recipients: [formattedPhone],
       };
-      const baseUrl = `https://sms.arkesel.com/sms/api?action=send-sms&api_key=${this.apiKey}&to=${phone}&from=SenderID&sms=${message}`
-      const response = await axios.get(baseUrl,)
+      const baseUrl = `https://sms.arkesel.com/sms/api?action=send-sms&api_key=${this.apiKey}&to=${phone}&from=SenderID&sms=${message}`;
+      const response = await axios.get(baseUrl);
 
       return {
         success: true,
         data: response.data,
-        
       };
     } catch (error: any) {
-      console.log(error)
-      console.error("SMS ERROR:", error?.response?.data || error.message);
+      console.log(error);
+      console.error('SMS ERROR:', error?.response?.data || error.message);
 
-      throw new InternalServerErrorException(
-        "Failed to send SMS",
-      );
+      throw new InternalServerErrorException('Failed to send SMS');
     }
   }
 
@@ -283,100 +264,68 @@ export class OtpService {
     console.log(`Email sent to ${email}: ${body}`);
   }
 
-    /* ================= FORMAT PHONE ================= */
+  /* ================= FORMAT PHONE ================= */
   private formatPhone(phone: string | number): string {
     let p = String(phone).trim();
 
     // convert 055xxxx → 23355xxxx
-    if (p.startsWith("0")) {
-      p = "233" + p.substring(1);
+    if (p.startsWith('0')) {
+      p = '233' + p.substring(1);
     }
 
     return p;
   }
 
-  async validateNewOtp(
-  dto: ValidateOtpDto,
-): Promise<boolean> {
-  if (!dto.email && !dto.phone) {
-    throw new BadRequestException(
-      'Email or phone is required',
-    );
-  }
+  async validateNewOtp(dto: ValidateOtpDto): Promise<boolean> {
+    if (!dto.email && !dto.phone) {
+      throw new BadRequestException('Email or phone is required');
+    }
 
-  const otpRecord = await this.otpRepository.findOne({
-    where: [
-      {
-        email: dto.email,
+    const otpRecord = await this.otpRepository.findOne({
+      where: [
+        {
+          email: dto.email,
+        },
+        {
+          phone: dto.phone,
+        },
+      ],
+      order: {
+        createdOn: 'DESC',
       },
-      {
-        phone: dto.phone,
-      },
-    ],
-    order: {
-      createdOn: 'DESC',
-    },
-  });
+    });
 
-  if (!otpRecord) {
-    throw new BadRequestException(
-      'OTP not found',
-    );
+    if (!otpRecord) {
+      throw new BadRequestException('OTP not found');
+    }
+
+    // Check expiration
+    if (otpRecord.expiresAt && otpRecord.expiresAt < new Date()) {
+      await this.otpRepository.delete(otpRecord.id!);
+
+      throw new BadRequestException('OTP has expired');
+    }
+    const MAX_ATTEMPTS = 3;
+
+    if ((otpRecord.repeats || 0) >= MAX_ATTEMPTS) {
+      await this.otpRepository.delete(otpRecord.id || 0);
+
+      throw new BadRequestException('OTP exceeded maximum attempts');
+    }
+    const isValid = await bcrypt.compare(dto.otp || '', otpRecord.token || '');
+
+    if (!isValid) {
+      // increment failed attempts
+      await this.otpRepository.update(otpRecord.id!, {
+        repeats: (otpRecord.repeats || 0) + 1,
+      });
+
+      throw new BadRequestException('Invalid OTP');
+    }
+
+    // OTP consumed
+    await this.otpRepository.delete(otpRecord.id!);
+
+    return true;
   }
-
-  // Check expiration
-  if (
-    otpRecord.expiresAt &&
-    otpRecord.expiresAt < new Date()
-  ) {
-    await this.otpRepository.delete(
-      otpRecord.id!,
-    );
-
-    throw new BadRequestException(
-      'OTP has expired',
-    );
-  }
-const MAX_ATTEMPTS = 3;
-
-if (
-  (otpRecord.repeats || 0) >= MAX_ATTEMPTS
-) {
-  await this.otpRepository.delete(
-    otpRecord.id || 0,
-  );
-
-  throw new BadRequestException(
-    'OTP exceeded maximum attempts'
-  );
 }
-  const isValid = await bcrypt.compare(
-    dto.otp || '',
-    otpRecord.token || '',
-  );
-
-  if (!isValid) {
-    // increment failed attempts
-    await this.otpRepository.update(
-      otpRecord.id!,
-      {
-        repeats:
-          (otpRecord.repeats || 0) + 1,
-      },
-    );
-
-    throw new BadRequestException(
-      'Invalid OTP',
-    );
-  }
-
-// OTP consumed
-  await this.otpRepository.delete(
-    otpRecord.id!,
-  );
-
-  return true;
-}
-}
-
-

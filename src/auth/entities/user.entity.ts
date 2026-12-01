@@ -1,18 +1,21 @@
-import { ActivityLog } from "src/activity-log/entities/activity-log.entity";
-import { Car } from "src/cars/entities/car.entity";
-import { Message } from "src/message/entities/message.entity";
-import { Person } from "src/person/entities/person.entity";
-import { Role } from "src/role/entities/role.entity";
-import { 
-  Column, Entity, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn,
-  ManyToOne, OneToMany, OneToOne, JoinColumn 
-} from "typeorm";
-
-
+import { ActivityLog } from 'src/activity-log/entities/activity-log.entity';
+import { Message } from 'src/message/entities/message.entity';
+import { Person } from 'src/person/entities/person.entity';
+import { Role } from 'src/role/entities/role.entity';
+import {
+  Column,
+  Entity,
+  PrimaryGeneratedColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  OneToMany,
+  OneToOne,
+  JoinColumn,
+} from 'typeorm';
 
 @Entity()
 export class User {
-
   @PrimaryGeneratedColumn({ name: 'User_Id', type: 'int' })
   id!: number;
 
@@ -25,10 +28,10 @@ export class User {
   @Column({ name: 'Password', length: 255, select: false })
   password!: string;
 
-  @Column({ name: 'Level', default: "Driver" })
+  @Column({ name: 'Level', default: 'Driver' })
   level!: string;
 
-  @Column({ name: 'Has_Logged_In_Before', default: "No" })
+  @Column({ name: 'Has_Logged_In_Before', default: 'No' })
   hasLoggedInBefore!: string;
 
   @Column({ name: 'First_Login_Datetime', type: 'timestamp', nullable: true })
@@ -37,31 +40,32 @@ export class User {
   @Column({ name: 'Status', default: 'Active' })
   status!: string;
 
-  @Column({ name: "Last_Reset_Password_Date", type: "timestamp", nullable: true })
+  @Column({
+    name: 'Last_Reset_Password_Date',
+    type: 'timestamp',
+    nullable: true,
+  })
   lastResetPasswordDate?: Date;
 
-  @Column({ name: "Last_Reset_Password_By", nullable: true })
+  @Column({ name: 'Last_Reset_Password_By', nullable: true })
   lastResetPasswordBy?: string;
 
-  @Column({ name: "Last_Reset_Password_By_Id", nullable: true })
+  @Column({ name: 'Last_Reset_Password_By_Id', nullable: true })
   lastResetPasswordById?: number;
 
   // 🔗 Relations
-  @ManyToOne(() => Person, person => person.user)
-  @JoinColumn({ name: "Person_Id" })
+  @OneToOne(() => Person, (person) => person.user)
+  @JoinColumn({ name: 'Person_Id' })
   person!: Person;
 
-  @ManyToOne(() => Role, role => role.user)
-  @JoinColumn({ name: "Role_Id" })
+  @ManyToOne(() => Role, (role) => role.user)
+  @JoinColumn({ name: 'Role_Id' })
   role!: Role;
 
-  @OneToMany(() => ActivityLog, activityLog => activityLog.user)
+  @OneToMany(() => ActivityLog, (activityLog) => activityLog.user)
   activityLog?: ActivityLog[];
 
-  @OneToMany(() => Car, car => car.user)
-  cars?: Car[];
-
-  @OneToMany(() => Message, message => message.fromUser)
+  @OneToMany(() => Message, (message) => message.fromUser)
   message?: Message[];
 
   // 🧾 Audit

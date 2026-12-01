@@ -2,7 +2,7 @@ export function haversine(
   lat1: number,
   lng1: number,
   lat2: number,
-  lng2: number
+  lng2: number,
 ): number {
   const R = 6371; // Earth radius in KM
 

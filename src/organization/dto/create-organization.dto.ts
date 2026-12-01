@@ -13,7 +13,8 @@ export class CreateOrganizationDto {
   name?: string;
 
   @ApiPropertyOptional({
-    example: 'A global company specializing in logistics and supply chain solutions.',
+    example:
+      'A global company specializing in logistics and supply chain solutions.',
     description: 'Optional description of the organization',
   })
   @IsOptional()

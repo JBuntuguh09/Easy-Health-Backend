@@ -1,7 +1,7 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
-import { ActivityLog } from "./entities/activity-log.entity";
+import { Injectable, Logger } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { ActivityLog } from './entities/activity-log.entity';
 
 export interface CreateActivityLogDto {
   action: string;
@@ -11,7 +11,7 @@ export interface CreateActivityLogDto {
   statusCode?: string;
   ipAddress?: string;
   route?: string;
-  result: "success" | "failure";
+  result: 'success' | 'failure';
   responseTime?: string;
   user?: any;
   createdBy?: string;
@@ -43,13 +43,13 @@ export class ActivityLogService {
         result: data.result,
         responseTime: data.responseTime,
         user: data.user || null,
-        createdBy: data.createdBy || "system",
+        createdBy: data.createdBy || 'system',
       });
 
       await this.activityLogRepo.save(log);
     } catch (error: any) {
       // Never crash the app because logging failed
-      this.logger.error("Failed to save activity log", error?.stack || error);
+      this.logger.error('Failed to save activity log', error?.stack || error);
     }
   }
 }

@@ -1,12 +1,9 @@
-import { Module } from "@nestjs/common";
-import { CloudinaryProvider } from "./cloudinary.provider";
-import { CloudinaryService } from "./cloudinary.service";
+import { Module } from '@nestjs/common';
+import { CloudinaryProvider } from './cloudinary.provider';
+import { CloudinaryService } from './cloudinary.service';
 
 @Module({
-    providers: [
-        CloudinaryProvider,
-        CloudinaryService
-    ], exports: [CloudinaryService, CloudinaryProvider]
+  providers: [CloudinaryProvider, CloudinaryService],
+  exports: [CloudinaryService, CloudinaryProvider],
 })
-
-export class CloudinaryModule{}
+export class CloudinaryModule {}

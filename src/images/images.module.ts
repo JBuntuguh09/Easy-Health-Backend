@@ -13,15 +13,15 @@ import { memoryStorage } from 'multer';
 
 @Module({
   imports: [
-        TypeOrmModule.forFeature([Images, Person, User]),
-        PassportModule,
-        CloudinaryModule,
+    TypeOrmModule.forFeature([Images, Person, User]),
+    PassportModule,
+    CloudinaryModule,
     MulterModule.register({
-      storage:memoryStorage(),
+      storage: memoryStorage(),
     }),
-        //configure jwt
-        JwtModule.register({})
-      ],
+    //configure jwt
+    JwtModule.register({}),
+  ],
   controllers: [ImagesController],
   providers: [ImagesService],
 })

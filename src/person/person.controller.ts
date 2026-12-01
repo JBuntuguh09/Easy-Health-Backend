@@ -1,4 +1,16 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile, UseGuards, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseInterceptors,
+  UploadedFile,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
 import { PersonService } from './person.service';
 import { CreatePersonDto, FindPersonDto } from './dto/create-person.dto';
 import { UpdatePersonDto } from './dto/update-person.dto';
@@ -29,16 +41,14 @@ export class PersonController {
     return this.personService.findOne(+id);
   }
 
-    @Post('bulk-upload')
+  @Post('bulk-upload')
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(FileInterceptor('file'))
   uploadExcel(
     @UploadedFile() file: Express.Multer.File,
     @Body('assemblyId') assemblyId: number,
-    @CurrentUser() user: User
+    @CurrentUser() user: User,
   ) {
-    console.log(assemblyId)
-    console.log("-------------")
     return this.personService.processExcel(file, assemblyId, user);
   }
 

@@ -1,10 +1,25 @@
 export class CreateAuthDto {}
-import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import {
+  ApiProperty,
+  ApiPropertyOptional,
+  OmitType,
+  PartialType,
+} from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsArray, IsEmail, IsInt, IsNotEmpty, IsNumberString, IsOptional, IsString, MinLength, ValidateNested } from 'class-validator';
-import { CreateCarDto } from 'src/cars/dto/create-car.dto';
+import {
+  IsEmail,
+  IsInt,
+  IsNotEmpty,
+  IsNumberString,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
 import { CreatePersonDto } from 'src/person/dto/create-person.dto';
-
+import { PatientProfileDto } from 'src/patient/dto/create-patient.dto';
+import { StaffProfileDto } from 'src/staff/dto/create-staff.dto';
 
 export class CreateUserDto {
   @ApiProperty({ example: 'john_doe', description: 'Unique username' })
@@ -27,56 +42,67 @@ export class CreateUserDto {
   createdBy?: string;
 }
 
-
-
-
 export class UpdateUserDto extends PartialType(CreateUserDto) {}
 
-export class RegisterDto extends CreatePersonDto {
+/**
+ * Creates a user account. Person fields (firstName, lastName, phoneNumber …)
+ * are inherited from CreatePersonDto and sent flat in the same body.
+ * Pass `personId` to attach the account to an existing person instead.
+ */
+export class RegisterDto extends OmitType(CreatePersonDto, ['email'] as const) {
   @ApiProperty({ example: 'john_doe', description: 'Unique username' })
   @IsString()
   @IsNotEmpty()
-  username?: string;
+  @MaxLength(50)
+  username!: string;
 
-  @ApiProperty({ example: 'password123' })
-  @IsString()
+  // Replaces the optional person email: a user account must have one
+  @ApiProperty({ example: 'john@example.com', description: 'Unique email' })
+  @IsEmail()
+  @MaxLength(100)
+  email!: string;
+
+  @ApiPropertyOptional({
+    example: 'password123',
+    description: 'A 6-character temporary password is generated when omitted',
+  })
   @IsOptional()
+  @IsString()
   @MinLength(6)
   password?: string;
 
-
-  @ApiProperty({example:1})
+  @ApiPropertyOptional({ example: 1 })
   @IsOptional()
+  @Type(() => Number)
   @IsInt()
-  roleId?: number
-  
+  roleId?: number;
 
-  @ApiPropertyOptional({example:1})
+  @ApiPropertyOptional({
+    example: 1,
+    description: 'Attach the account to this existing person',
+  })
   @IsOptional()
+  @Type(() => Number)
   @IsInt()
   personId?: number;
 
-  // 👇 cars to be created
-  @ApiProperty({
-    description: "List of cars belonging to the user",
-    example: [
-      {
-        name: "Toyota Corolla",
-        make: "Toyota",
-        model: "Corolla",
-        year: 2022,
-        color: "Black",
-        fuelType: "Petrol",
-        userId: 1
-      }
-    ],
-    type: [CreateCarDto],
+  @ApiPropertyOptional({
+    type: () => PatientProfileDto,
+    description: 'Also register this person as a patient',
   })
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => CreateCarDto)
-  cars?: CreateCarDto[];
-  
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PatientProfileDto)
+  patient?: PatientProfileDto;
+
+  @ApiPropertyOptional({
+    type: () => StaffProfileDto,
+    description: 'Also create a staff record for this person',
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => StaffProfileDto)
+  staff?: StaffProfileDto;
 }
 
 export class LoginDto {
@@ -91,52 +117,54 @@ export class LoginDto {
   password?: string;
 }
 
-
 export class UpdateUserRegisterDto extends PartialType(RegisterDto) {
-   @IsOptional()
-   currentPassword?: string;
-   @IsOptional()
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  currentPassword?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MinLength(6)
   newPassword?: string;
 }
 
-
-
 export class GetUsersDto {
-  @ApiPropertyOptional({example:1})
+  @ApiPropertyOptional({ example: 1 })
   @IsOptional()
   @IsNumberString()
   page?: string;
 
-  @ApiPropertyOptional({example:10})
+  @ApiPropertyOptional({ example: 10 })
   @IsOptional()
   @IsNumberString()
   limit?: string;
 
-  @ApiPropertyOptional({example:9})
+  @ApiPropertyOptional({ example: 9 })
   @IsOptional()
   @IsNumberString()
   assemblyId?: string;
 
-  @ApiPropertyOptional({example:1})
+  @ApiPropertyOptional({ example: 1 })
   @IsOptional()
   @IsNumberString()
   departmentId?: string;
 
-  @ApiPropertyOptional({example:1})
+  @ApiPropertyOptional({ example: 1 })
   @IsOptional()
   @IsNumberString()
   roleId?: string;
 
-  @ApiPropertyOptional({example:"jonathanbuntuguh@yahoo.com"})
-   @IsOptional()
+  @ApiPropertyOptional({ example: 'jonathanbuntuguh@yahoo.com' })
+  @IsOptional()
   @IsString()
   search?: string;
-  
-  @ApiPropertyOptional({example:"Yes"})
-   @IsOptional()
-  @IsString()
-  isCollector?: string = "Yes";
 
+  @ApiPropertyOptional({ example: 'Yes' })
+  @IsOptional()
+  @IsString()
+  isCollector?: string = 'Yes';
 }
 
 export class GetUserQueryDto {
@@ -151,7 +179,6 @@ export class GetUserQueryDto {
   roleId?: number;
 }
 
-
 export class RequestOtp {
   @IsEmail()
   email?: string;
@@ -163,7 +190,7 @@ export class ResendResetPasswordDTO {
 }
 
 export class SendOTPDTO {
-  @ApiPropertyOptional({example:"0548255903"})
+  @ApiPropertyOptional({ example: '0548255903' })
   @IsOptional()
   phone?: string;
 }

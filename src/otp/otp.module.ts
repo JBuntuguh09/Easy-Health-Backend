@@ -9,14 +9,14 @@ import { User } from 'src/auth/entities/user.entity';
 import { Person } from 'src/person/entities/person.entity';
 
 @Module({
-  imports:[
+  imports: [
     TypeOrmModule.forFeature([Otp, User, Person]),
     PassportModule,
     //configure jwt
-    JwtModule.register({})
+    JwtModule.register({}),
   ],
   controllers: [OtpController],
   providers: [OtpService],
-  exports:[OtpService]
+  exports: [OtpService],
 })
 export class OtpModule {}

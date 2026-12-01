@@ -6,10 +6,7 @@ import { Email } from './entities/email.entity';
 import { MessageModule } from 'src/message/message.module';
 
 @Module({
-  imports:[
-      TypeOrmModule.forFeature([Email]),
-      MessageModule
-    ],
+  imports: [TypeOrmModule.forFeature([Email]), MessageModule],
   controllers: [EmailController],
   providers: [EmailService],
   exports: [EmailService],

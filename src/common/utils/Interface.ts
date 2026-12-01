@@ -1,7 +1,7 @@
-import { randomInt } from "crypto";
+import { randomInt } from 'crypto';
 
-const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-const NUMBERS = "0123456789";
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+const NUMBERS = '0123456789';
 const ALL = LETTERS + NUMBERS;
 
 export interface ErrorResponse {
@@ -9,7 +9,6 @@ export interface ErrorResponse {
   code: number;
   message: string;
 }
-
 
 export interface AuthResponse {
   status: boolean;
@@ -91,25 +90,23 @@ export interface Image {
   updatedDatetime: string;
 }
 
-export interface SummaryModules{
+export interface SummaryModules {
   status: boolean;
   code: number;
   message: string;
-  data:{
-    all: number | null,
-    active:number | null,
-    expiringSoon:number | null,
-    expired:number | null,
-  }
-  
+  data: {
+    all: number | null;
+    active: number | null;
+    expiringSoon: number | null;
+    expired: number | null;
+  };
 }
-
 
 export interface PermitTypeResponse {
   status: boolean;
   code: number;
   message: string;
-  data: PermitDataWrapper | null ;
+  data: PermitDataWrapper | null;
 }
 
 export interface PermitDataWrapper {
@@ -137,7 +134,7 @@ export interface OperatingPermitSummaryResponse {
   status: boolean;
   code: number;
   message: string;
-  data: OperatingPermitData ;
+  data: OperatingPermitData;
 }
 
 export interface OperatingPermitData {
@@ -148,22 +145,19 @@ export interface OperatingPermitData {
   activeData: OperatingPermit[] | [];
 }
 
-
-
 export enum ColorText {
-  Active = "#10b981",       // Green
-  Expired = "#ef4444",      // Red
-  ExpiringSoon = "#f59e0b", // Amber
-  PendingReview = "#3b82f6" // Blue
+  Active = '#10b981', // Green
+  Expired = '#ef4444', // Red
+  ExpiringSoon = '#f59e0b', // Amber
+  PendingReview = '#3b82f6', // Blue
 }
 
 export enum ColorBg {
-  Active = "#ecfdf3",       // Light green background
-  Expired = "#fee2e2",      // Light red background
-  ExpiringSoon = "#fef3c7", // Light amber background
-  PendingReview = "#dbeafe" // Light blue background
+  Active = '#ecfdf3', // Light green background
+  Expired = '#fee2e2', // Light red background
+  ExpiringSoon = '#fef3c7', // Light amber background
+  PendingReview = '#dbeafe', // Light blue background
 }
-
 
 export interface OperatingPermitResponse {
   status: boolean;
@@ -203,7 +197,7 @@ export interface OperatingPermit {
   street: string | null;
   fee: number | null;
 
-  permitType: PermitType  | undefined;
+  permitType: PermitType | undefined;
   assembly: Assembly;
 
   documents?: DocumentFile[] | [];
@@ -238,8 +232,6 @@ export interface DocumentFile {
   createdDatetime: string;
   updatedDatetime: string;
 }
-
-
 
 // export interface PermitType {
 //   id: number;
@@ -281,7 +273,6 @@ export interface Document {
   createdDatetime: string;
   updatedDatetime: string;
 }
-
 
 // export interface OtherRevenueSummaryResponse {
 //   status: boolean;
@@ -334,7 +325,7 @@ export interface Category {
   id: number;
   name: string;
   description: string;
-  type?: string|null;
+  type?: string | null;
   fee: string;
   assembly: Assembly;
   status: string;
@@ -356,9 +347,6 @@ export interface Zone {
   createdDatetime: string;
   updatedDatetime: string;
 }
-
-
-
 
 export interface PropertyRateSummaryResponse {
   status: boolean;
@@ -419,7 +407,7 @@ export interface PropertyTypeResponse {
   status: boolean;
   code: number;
   message: string;
-  data: PropertyDataWrapper | null ;
+  data: PropertyDataWrapper | null;
 }
 
 export interface PropertyDataWrapper {
@@ -427,7 +415,6 @@ export interface PropertyDataWrapper {
   total: number;
   page: number;
   limit: number;
-
 }
 
 export interface PropertyRateBody {
@@ -489,9 +476,9 @@ export interface PaginatedResultFinance<T> {
   total: number;
   page: number;
   limit: number;
-  totalPaidAmount: number | 0,
-  totalPendingAmount: number | 0,
-  totalDueAmount: number | 0,
+  totalPaidAmount: number | 0;
+  totalPendingAmount: number | 0;
+  totalDueAmount: number | 0;
 }
 
 export interface PropertyRateOld {
@@ -523,7 +510,6 @@ export interface PropertyRateOld {
   class?: string;
   category?: string;
   expiryDate: Date; // ISO string
- 
 }
 
 export interface PropertyRate {
@@ -586,11 +572,10 @@ export interface PropertyRate {
 
   createdDatetime: Date; // ISO datetime
   updatedDatetime: Date; // ISO datetime
-   propertyType: PropertyType | null;
+  propertyType: PropertyType | null;
   assembly: Assembly | null;
   documents: Document[] | [];
 }
-
 
 export interface InvoiceNot {
   id: number;
@@ -645,14 +630,13 @@ export interface InvoiceNot {
   updatedDatetime: string;
 }
 
-
-export interface Invoice{
+export interface Invoice {
   id: number;
   type: string;
   code: string | null;
   activity: string;
   description: string;
-  year :string | null
+  year: string | null;
   operatingPermit: OperatingPermit | null;
   otherRevenue: OtherRevenueItem | null;
   propertyRate: PropertyRate | null;
@@ -673,8 +657,6 @@ export interface Invoice{
   updatedBy: string | null;
   createdDatetime: string; // ISO date string
   updatedDatetime: string; // ISO date string
-
-  
 }
 
 export interface PaginatedResponse<T> {
@@ -689,8 +671,6 @@ export interface PaginationMeta {
   totalPages: number;
 }
 
-
-
 export interface RoleItem {
   id: number;
   name: string;
@@ -702,7 +682,6 @@ export interface RoleItem {
   updatedDatetime: string;
 }
 
-
 export interface UserResponse {
   id: number;
   username: string;
@@ -713,15 +692,12 @@ export interface UserResponse {
   departmentId: number;
   departmentName: string;
   person: Person;
-  role: Role ;
+  role: Role;
   createdBy: string | null;
   updatedBy: string | null;
   createdDatetime: string;
   updatedDatetime: string;
 }
-
-
-
 
 export interface Role {
   id: number;
@@ -733,7 +709,6 @@ export interface Role {
   updatedDatetime: string;
 }
 
-
 export interface Approval {
   id: number;
   operatingPermit: OperatingPermit | null;
@@ -742,7 +717,7 @@ export interface Approval {
   person: any | null;
   approvalDate: string;
   type: string;
-  approvalStatus: string,
+  approvalStatus: string;
   signaetureId: number | null;
   signatureUrl: string | null;
   assemblyId: number;
@@ -751,16 +726,13 @@ export interface Approval {
   regionName: string | null;
   status: string;
   comment: string;
-  applicant:Person | null;
+  applicant: Person | null;
   approver: Person | null;
   createdBy: string;
   updatedBy: string;
   createdDatetime: string;
   updatedDatetime: string;
 }
-
-
-
 
 export interface CommunityItem {
   id: number;
@@ -792,7 +764,6 @@ export interface Community {
   createdDatetime: string;
   updatedDatetime: string;
 }
-
 
 export interface ElectoralAreaItem {
   id: number;
@@ -838,8 +809,6 @@ export interface PropertyClass {
   createdDatetime: string; // ISO date string
   updatedDatetime: string; // ISO date string
 }
-
-
 
 export interface PersonItem {
   id: number;
@@ -890,74 +859,68 @@ export interface UserListResponse {
   data: UserItem[];
 }
 
-
 export interface OperatingPermitExportDto {
-  Zone: string
-  "Permit Code": string
-  "Business Name": string
-  "Registration Number": string
-  "Permit Type": string
-  "Exact Location": string
-  Street: string
-  City: string
-  Longitude: string
-  Latitude: string
-  "Contact Person": string
-  "Contact Phone": string
-  "Contact Email": string
-  TIN: string
-  Assembly: string
-  Region: string
-  "BOP Fee": string
-  "BR Fee": string
-  "TS Fee": string
-  "SL Fee": string
-  Arrears: string
-  "Total Due": string
-  Status: string
-  "ENTERED BY": string
-  "ENTRY DATE": string
+  Zone: string;
+  'Permit Code': string;
+  'Business Name': string;
+  'Registration Number': string;
+  'Permit Type': string;
+  'Exact Location': string;
+  Street: string;
+  City: string;
+  Longitude: string;
+  Latitude: string;
+  'Contact Person': string;
+  'Contact Phone': string;
+  'Contact Email': string;
+  TIN: string;
+  Assembly: string;
+  Region: string;
+  'BOP Fee': string;
+  'BR Fee': string;
+  'TS Fee': string;
+  'SL Fee': string;
+  Arrears: string;
+  'Total Due': string;
+  Status: string;
+  'ENTERED BY': string;
+  'ENTRY DATE': string;
 }
 
-
 export const mapOperatingPermitToExport = (
-  rawRows: any[]
+  rawRows: any[],
 ): OperatingPermitExportDto[] =>
   rawRows.map((row) => ({
-    Zone: row.zoneName?.toString() || "",
-    "Permit Code": row.code?.toString() || "",
-    "Business Name": row.businessName?.toString() || "",
-    "Registration Number": row.registrationNumber?.toString() || "",
-    "Permit Type":
-      row.permitTypeName ||
-      row.permitType?.name ||
-      "",
-    "Exact Location": row.exactLocation?.toString() || "",
-    Street: row.street?.toString() || "",
-    City: row.city?.toString() || "",
-    Longitude: row.longitude?.toString() || "",
-    Latitude: row.latitude?.toString() || "",
-    "Contact Person": row.contactPersonName?.toString() || "",
-    "Contact Phone": row.contactPersonPhone?.toString() || "",
-    "Contact Email": row.contactPersonEmail?.toString() || "",
-    TIN: row.tin?.toString() || "",
-    Assembly: row.assembly?.name || "",
-    Region: row.assembly?.regionName || "",
-    "BOP Fee": row.bopFee?.toString() || "0.00",
-    "BR Fee": row.brFee?.toString() || "0.00",
-    "TS Fee": row.tsFee?.toString() || "0.00",
-    "SL Fee": row.slFee?.toString() || "0.00",
-    Arrears: row.arrears?.toString() || "0.00",
-    "Total Due": row.total?.toString() || "0.00",
-    Status: row.status || "",
-    "ENTERED BY": row.createdBy || "SYSTEM",
-    "ENTRY DATE": row.createdDatetime
+    Zone: row.zoneName?.toString() || '',
+    'Permit Code': row.code?.toString() || '',
+    'Business Name': row.businessName?.toString() || '',
+    'Registration Number': row.registrationNumber?.toString() || '',
+    'Permit Type': row.permitTypeName || row.permitType?.name || '',
+    'Exact Location': row.exactLocation?.toString() || '',
+    Street: row.street?.toString() || '',
+    City: row.city?.toString() || '',
+    Longitude: row.longitude?.toString() || '',
+    Latitude: row.latitude?.toString() || '',
+    'Contact Person': row.contactPersonName?.toString() || '',
+    'Contact Phone': row.contactPersonPhone?.toString() || '',
+    'Contact Email': row.contactPersonEmail?.toString() || '',
+    TIN: row.tin?.toString() || '',
+    Assembly: row.assembly?.name || '',
+    Region: row.assembly?.regionName || '',
+    'BOP Fee': row.bopFee?.toString() || '0.00',
+    'BR Fee': row.brFee?.toString() || '0.00',
+    'TS Fee': row.tsFee?.toString() || '0.00',
+    'SL Fee': row.slFee?.toString() || '0.00',
+    Arrears: row.arrears?.toString() || '0.00',
+    'Total Due': row.total?.toString() || '0.00',
+    Status: row.status || '',
+    'ENTERED BY': row.createdBy || 'SYSTEM',
+    'ENTRY DATE': row.createdDatetime
       ? new Date(row.createdDatetime).toISOString()
       : new Date().toISOString(),
-  }))
+  }));
 
-
-  export interface DepartmentApiResponse<T> {
+export interface DepartmentApiResponse<T> {
   status: boolean;
   code: number;
   message: string;
@@ -980,19 +943,15 @@ export interface Department {
   name: string;
   description: string;
   assembly: Assembly;
-  status: "Active" | "Inactive";
+  status: 'Active' | 'Inactive';
   createdBy: string;
   updatedBy: string | null;
   createdDatetime: string;
   updatedDatetime: string;
 }
 
-
-
-
-
 export function generateSixCharPassword(): string {
-  let password = [
+  const password = [
     LETTERS[randomInt(0, LETTERS.length)],
     NUMBERS[randomInt(0, NUMBERS.length)],
   ];
@@ -1002,7 +961,5 @@ export function generateSixCharPassword(): string {
   }
 
   // Shuffle so letter/number aren't always first
-  return password
-    .sort(() => randomInt(0, 2) - 0.5)
-    .join("");
+  return password.sort(() => randomInt(0, 2) - 0.5).join('');
 }

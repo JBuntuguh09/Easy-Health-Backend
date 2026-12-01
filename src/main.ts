@@ -6,10 +6,13 @@ import { ActivityLogInterceptor } from './activity-log/activity-logs.interceptor
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import * as bodyParser from 'body-parser'
+import * as bodyParser from 'body-parser';
+import { initializeDatabase } from './common/database-init';
 
 async function bootstrap() {
+  await initializeDatabase();
   const app = await NestFactory.create(AppModule);
+
   const cfg = app.get(ConfigService);
   const nodeEnv = cfg.get<string>('NODE_ENV') ?? 'development';
 
@@ -18,18 +21,17 @@ async function bootstrap() {
       whitelist: false,
       forbidNonWhitelisted: false,
       transform: true,
-    })
+    }),
   );
-  app.use(bodyParser.json({ limit: "50mb" }));
-  app.use(bodyParser.urlencoded({ extended: true, limit: "50mb" }));
-
+  app.use(bodyParser.json({ limit: '50mb' }));
+  app.use(bodyParser.urlencoded({ extended: true, limit: '50mb' }));
 
   // ✅ Global response interceptor
   app.useGlobalInterceptors(new ResponseInterceptor());
 
   app.enableCors({
-    origin: "*",
-    methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+    origin: '*',
+    methods: 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
   });
 
   // app.enableCors({
@@ -37,24 +39,18 @@ async function bootstrap() {
   //     "https://hohoe.test.smartcitygh.com",
   //     "https://dev.rev-collect.smartcitygh.com",
   //     "https://hohoe.smartcitygh.com",
-  //     "https://api.staging.rev-collect.smartcitygh.com", 
+  //     "https://api.staging.rev-collect.smartcitygh.com",
 
   //     "*"
   //   ],
   //   methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
   // });
 
-
-
   const logService = app.get(ActivityLogService);
-  app.useGlobalInterceptors(
-    new ActivityLogInterceptor(logService),
-  );
-
-
+  app.useGlobalInterceptors(new ActivityLogInterceptor(logService));
 
   const config = new DocumentBuilder()
-    .setTitle('Road Wise API')
+    .setTitle('Easy Health')
     .setDescription('API to support Road wise app')
     .setVersion('1.0')
     .addBearerAuth(
