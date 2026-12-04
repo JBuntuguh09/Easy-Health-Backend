@@ -10,10 +10,14 @@ import { User } from 'src/auth/entities/user.entity';
 import { Branch } from 'src/branch/entities/branch.entity';
 import { CodeCountersService } from 'src/code-counters/code-counters.service';
 import {
+  AppointmentContactTypeEnum,
   AppointmentStatusEnum as S,
   AppointmentTypeEnum,
+  ConsultationModeEnum,
+  StaffTypeEnum,
   StatusType,
 } from 'src/common/enum/enums.enum';
+import { addDays, todayIso, toIsoDate } from 'src/common/utils/schedule-time';
 import { Patient } from 'src/patient/entities/patient.entity';
 import { Staff } from 'src/staff/entities/staff.entity';
 import { StaffAvailabilityService } from 'src/staff-availability/staff-availability.service';
@@ -22,6 +26,7 @@ import {
   CancelAppointmentDto,
   CreateAppointmentDto,
   FilterAppointmentDto,
+  QuickAppointmentDto,
   RescheduleAppointmentDto,
   UpdateAppointmentStatusDto,
 } from './dto/create-appointment.dto';
@@ -29,6 +34,8 @@ import { UpdateAppointmentDto } from './dto/update-appointment.dto';
 import { Appointment } from './entities/appointment.entity';
 
 const DEFAULT_DURATION_MINUTES = 30;
+/** Doctors tried before giving up when bookings race for the same slot */
+const MAX_QUICK_ATTEMPTS = 5;
 const MINUTE_MS = 60_000;
 
 /** States that no longer occupy a time slot. */
@@ -59,6 +66,8 @@ const RELATIONS = [
   'staff.person',
   'branch',
   'rescheduledFrom',
+  'relatedAppointment',
+  'relatedAppointments',
 ];
 
 @Injectable()
@@ -81,6 +90,12 @@ export class AppointmentService {
 
     await this.assertPatientExists(dto.patientId);
     if (dto.staffId) await this.assertStaffExists(dto.staffId);
+    if (dto.relatedAppointmentId)
+      await this.assertRelatedAppointment(
+        dto.relatedAppointmentId,
+        dto.patientId,
+      );
+    const contact = await this.resolveContact(dto.patientId, dto);
     const organizationId = await this.resolveOrganization(
       dto.branchId,
       dto.organizationId,
@@ -97,7 +112,7 @@ export class AppointmentService {
       start,
       end,
       appointmentType: dto.appointmentType,
-      isVirtual: dto.isVirtual,
+      isVirtual: contact.isVirtual,
     });
 
     // Only allow creating in a "starting" state
@@ -110,6 +125,7 @@ export class AppointmentService {
 
     const appointment = this.appointmentRepo.create({
       ...dto,
+      ...contact,
       organizationId,
       code:
         dto.code ?? (await this.codeCounter.generate('APT', 6, dto.branchId)),
@@ -125,6 +141,144 @@ export class AppointmentService {
     return this.findOne(id as number);
   }
 
+  // ================= QUICK BOOKING =================
+  /**
+   * bookEmpty = true: books with no staff (startTime defaults to now).
+   * Otherwise finds the doctors free at startTime (or, without one, at the
+   * earliest free slot in the search window) and assigns one at random.
+   */
+  async quickCreate(dto: QuickAppointmentDto, user?: User) {
+    const { bookEmpty, fromDate, searchDays, staffType, startTime, ...rest } =
+      dto;
+
+    if (bookEmpty) {
+      const appointment = await this.create(
+        {
+          ...rest,
+          startTime: startTime ?? new Date().toISOString(),
+        },
+        user,
+      );
+      return { appointment, assigned: false, candidates: 0 };
+    }
+
+    const preferred = startTime ? new Date(startTime) : undefined;
+    const days = preferred
+      ? [toIsoDate(preferred)]
+      : Array.from({ length: searchDays ?? 7 }, (_, i) =>
+          addDays(fromDate ?? todayIso(), i),
+        );
+
+    for (const date of days) {
+      const options = await this.freeStaffOn(date, dto, preferred);
+      if (!options) continue;
+
+      const errors: string[] = [];
+      for (const staffId of this.shuffle(options.staffIds).slice(
+        0,
+        MAX_QUICK_ATTEMPTS,
+      )) {
+        try {
+          const appointment = await this.create(
+            {
+              ...rest,
+              staffId,
+              startTime: options.start.toISOString(),
+              durationMinutes: rest.durationMinutes ?? options.slotMinutes,
+            },
+            user,
+          );
+          return {
+            appointment,
+            assigned: true,
+            candidates: options.staffIds.length,
+          };
+        } catch (error) {
+          // Someone else took the slot meanwhile: try the next doctor
+          if (!(error instanceof ConflictException)) throw error;
+          errors.push(error.message);
+        }
+      }
+      if (preferred)
+        throw new ConflictException(
+          `Could not book any available ${staffType ?? StaffTypeEnum.DOCTOR}: ${errors.join('; ')}`,
+        );
+    }
+
+    const kind = (staffType ?? StaffTypeEnum.DOCTOR).toLowerCase();
+    throw new NotFoundException(
+      preferred
+        ? `No ${kind} is available at ${preferred.toISOString()}; try another time or set bookEmpty to true`
+        : `No ${kind} has a free slot between ${days[0]} and ${days[days.length - 1]}; widen searchDays or set bookEmpty to true`,
+    );
+  }
+
+  /**
+   * Staff of the requested type who are free on `date`: at `preferred` if
+   * given, otherwise at the earliest free slot of the day.
+   */
+  private async freeStaffOn(
+    date: string,
+    dto: QuickAppointmentDto,
+    preferred?: Date,
+  ) {
+    const { staff } = await this.staffAvailabilityService.slots({
+      date,
+      branchId: dto.branchId,
+      department: dto.department,
+      appointmentType: dto.appointmentType,
+      consultationMode:
+        (dto.isVirtual ?? (dto.contactType ? true : undefined)) === undefined
+          ? undefined
+          : (dto.isVirtual ?? true)
+            ? ConsultationModeEnum.VIRTUAL
+            : ConsultationModeEnum.IN_PERSON,
+    });
+
+    const wanted = dto.staffType ?? StaffTypeEnum.DOCTOR;
+    const free = staff
+      .filter(
+        (s) =>
+          s.staff?.staffType === wanted &&
+          s.staff?.status === String(StatusType.Active),
+      )
+      .flatMap((s) =>
+        s.sessions.flatMap((session) =>
+          session.slots.map((slot) => ({ staffId: s.staffId, ...slot })),
+        ),
+      )
+      .filter((slot) =>
+        preferred
+          ? slot.start <= preferred && preferred < slot.end
+          : slot.start.getTime() >= Date.now(),
+      );
+    if (!free.length) return null;
+
+    const start =
+      preferred ?? new Date(Math.min(...free.map((s) => s.start.getTime())));
+    const atStart = free.filter((s) =>
+      preferred ? true : s.start.getTime() === start.getTime(),
+    );
+    const first = atStart[0];
+    return {
+      start,
+      slotMinutes: Math.round(
+        (first.end.getTime() - first.start.getTime()) / MINUTE_MS,
+      ),
+      staffIds: [...new Set(atStart.map((s) => s.staffId))],
+    };
+  }
+
+  /** Fisher–Yates shuffle (returns a new array). */
+  private shuffle<T>(items: T[]): T[] {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
   // ================= FIND ALL =================
   async findAll(filter: FilterAppointmentDto) {
     const {
@@ -138,6 +292,8 @@ export class AppointmentService {
       appointmentType,
       priority,
       isVirtual,
+      contactType,
+      relatedAppointmentId,
       startDate,
       endDate,
       status,
@@ -198,6 +354,17 @@ export class AppointmentService {
       query.andWhere('appointment.priority = :priority', { priority });
     if (isVirtual !== undefined)
       query.andWhere('appointment.isVirtual = :isVirtual', { isVirtual });
+    if (contactType)
+      query.andWhere('appointment.contactType = :contactType', {
+        contactType,
+      });
+    if (relatedAppointmentId)
+      query.andWhere(
+        'appointment.relatedAppointmentId = :relatedAppointmentId',
+        {
+          relatedAppointmentId,
+        },
+      );
     if (startDate)
       query.andWhere('appointment.startTime >= :startDate', {
         startDate: new Date(startDate),
@@ -247,6 +414,47 @@ export class AppointmentService {
     if (changes.staffId && changes.staffId !== appointment.staffId)
       await this.assertStaffExists(changes.staffId);
 
+    // Related appointment: re-check when it or the patient changes; null unlinks
+    const relatedAppointmentId =
+      changes.relatedAppointmentId !== undefined
+        ? changes.relatedAppointmentId
+        : appointment.relatedAppointmentId;
+    if (
+      relatedAppointmentId &&
+      (changes.relatedAppointmentId !== undefined ||
+        changes.patientId !== undefined)
+    ) {
+      await this.assertRelatedAppointment(
+        relatedAppointmentId,
+        changes.patientId ?? appointment.patientId!,
+        id,
+      );
+    }
+
+    // Contact: merge with what is stored, then normalise
+    let contact: Awaited<ReturnType<typeof this.resolveContact>> | undefined;
+    if (
+      changes.isVirtual !== undefined ||
+      changes.contactType !== undefined ||
+      changes.contactPhone !== undefined ||
+      changes.patientId !== undefined
+    ) {
+      const goingInPerson = changes.isVirtual === false;
+      contact = await this.resolveContact(
+        changes.patientId ?? appointment.patientId!,
+        {
+          isVirtual:
+            changes.isVirtual ??
+            (changes.contactType ? true : appointment.isVirtual),
+          contactType: goingInPerson
+            ? changes.contactType
+            : (changes.contactType ?? appointment.contactType ?? undefined),
+          contactPhone:
+            changes.contactPhone ?? appointment.contactPhone ?? undefined,
+        },
+      );
+    }
+
     if (
       changes.branchId !== undefined ||
       changes.organizationId !== undefined
@@ -284,7 +492,7 @@ export class AppointmentService {
       changes.staffId !== undefined ||
       changes.patientId !== undefined ||
       changes.appointmentType !== undefined ||
-      changes.isVirtual !== undefined
+      contact !== undefined
     ) {
       await this.assertSlotAvailable({
         staffId,
@@ -292,7 +500,7 @@ export class AppointmentService {
         start: times?.start ?? appointment.startTime!,
         end: times?.end ?? appointment.endTime!,
         appointmentType: changes.appointmentType ?? appointment.appointmentType,
-        isVirtual: changes.isVirtual ?? appointment.isVirtual,
+        isVirtual: contact?.isVirtual ?? appointment.isVirtual,
         excludeIds: [id],
       });
     }
@@ -302,7 +510,10 @@ export class AppointmentService {
     delete rest.startTime;
     delete rest.endTime;
     delete rest.durationMinutes;
-    Object.assign(appointment, rest, { updatedBy: this.actor(user) });
+    Object.assign(appointment, rest, contact ?? {}, {
+      relatedAppointmentId,
+      updatedBy: this.actor(user),
+    });
     if (times) {
       appointment.startTime = times.start;
       appointment.endTime = times.end;
@@ -424,6 +635,9 @@ export class AppointmentService {
             notes: original.notes,
             isVirtual: original.isVirtual,
             meetingLink: original.meetingLink,
+            contactType: original.contactType,
+            contactPhone: original.contactPhone,
+            relatedAppointmentId: original.relatedAppointmentId,
             startTime: start,
             endTime: end,
             durationMinutes,
@@ -592,6 +806,70 @@ export class AppointmentService {
       throw new NotFoundException(`Patient with ID ${patientId} not found`);
   }
 
+  /** The related appointment must exist, be another one, and be the same patient's. */
+  private async assertRelatedAppointment(
+    relatedId: number,
+    patientId: number,
+    selfId?: number,
+  ) {
+    if (selfId !== undefined && relatedId === selfId)
+      throw new BadRequestException(
+        'An appointment cannot be related to itself',
+      );
+    const related = await this.appointmentRepo.findOne({
+      where: { id: relatedId },
+      select: { id: true, patientId: true },
+    });
+    if (!related)
+      throw new NotFoundException(
+        `Related appointment with ID ${relatedId} not found`,
+      );
+    if (related.patientId !== patientId)
+      throw new BadRequestException(
+        `Related appointment ${relatedId} belongs to a different patient`,
+      );
+  }
+
+  /**
+   * contactType implies a virtual appointment; virtual without a type means
+   * Video; in person clears the type. Audio calls need a phone number and fall
+   * back to the patient's own.
+   */
+  private async resolveContact(
+    patientId: number,
+    input: {
+      isVirtual?: boolean;
+      contactType?: AppointmentContactTypeEnum;
+      contactPhone?: string;
+    },
+  ) {
+    if (input.contactType && input.isVirtual === false)
+      throw new BadRequestException(
+        'contactType is only for virtual appointments; drop it or set isVirtual to true',
+      );
+
+    const isVirtual = input.isVirtual ?? !!input.contactType;
+    const contactType = isVirtual
+      ? (input.contactType ?? AppointmentContactTypeEnum.VIDEO)
+      : null;
+    let contactPhone = input.contactPhone ?? null;
+
+    if (contactType === AppointmentContactTypeEnum.AUDIO && !contactPhone) {
+      const patient = await this.patientRepo.findOne({
+        where: { id: patientId },
+        relations: ['person'],
+      });
+      contactPhone =
+        patient?.person?.phoneNumber ?? patient?.person?.phoneNumber2 ?? null;
+      if (!contactPhone)
+        throw new BadRequestException(
+          'An Audio Call needs a contactPhone; the patient has no phone number on file',
+        );
+    }
+
+    return { isVirtual, contactType, contactPhone };
+  }
+
   private async assertStaffExists(staffId: number) {
     const exists = await this.staffRepo.exists({ where: { id: staffId } });
     if (!exists)
@@ -633,5 +911,7 @@ export class AppointmentService {
     delete appointment.staff;
     delete appointment.branch;
     delete appointment.rescheduledFrom;
+    delete appointment.relatedAppointment;
+    delete appointment.relatedAppointments;
   }
 }

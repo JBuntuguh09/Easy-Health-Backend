@@ -322,6 +322,13 @@ export enum ConsultationModeEnum {
   BOTH = 'Both',
 }
 
+/** How a virtual appointment reaches the patient (values match MeetingChannelEnum) */
+export enum AppointmentContactTypeEnum {
+  VIDEO = 'Video',
+  AUDIO = 'Audio Call',
+  CHAT = 'Chat',
+}
+
 /** How a meeting mode reaches the patient */
 export enum MeetingChannelEnum {
   /** At the facility */

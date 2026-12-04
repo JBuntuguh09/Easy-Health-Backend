@@ -370,10 +370,17 @@ export class StaffService {
     const repo = manager?.getRepository(MeetingMode) ?? this.meetingModeRepo;
     const modes = await repo.find({ where: { id: In(ids) } });
 
+    console.log('resolveMeetingModes', { ids, modes });
     const missing = ids.filter((id) => !modes.some((m) => m.id === id));
     if (missing.length) {
+      const available = await repo.find({
+        select: ['id', 'name'],
+        order: { id: 'ASC' },
+      });
       throw new NotFoundException(
-        `Meeting mode(s) not found: ${missing.join(', ')}`,
+        `Meeting mode(s) not found: ${missing.join(', ')}. Use the meeting mode id, not the code. Available: ${
+          available.map((m) => `${m.id} = ${m.name}`).join(', ') || 'none'
+        }`,
       );
     }
 

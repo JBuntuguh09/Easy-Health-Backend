@@ -34,7 +34,7 @@ export class MeetingMode {
     length: 30,
     enum: MeetingChannelEnum,
     default: MeetingChannelEnum.AUDIO,
-  }) 
+  })
   name?: MeetingChannelEnum;
 
   @Column({ name: 'Description', type: 'text', nullable: true })

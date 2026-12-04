@@ -1,5 +1,6 @@
 import { Branch } from 'src/branch/entities/branch.entity';
 import {
+  AppointmentContactTypeEnum,
   AppointmentPriorityEnum,
   AppointmentStatusEnum,
   AppointmentTypeEnum,
@@ -14,6 +15,7 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -21,6 +23,7 @@ import {
 @Entity()
 @Index(['staffId', 'startTime'])
 @Index(['patientId', 'startTime'])
+@Index(['relatedAppointmentId'])
 export class Appointment {
   @PrimaryGeneratedColumn({ name: 'Appointment_Id', type: 'int' })
   id?: number;
@@ -125,6 +128,41 @@ export class Appointment {
     nullable: true,
   })
   meetingLink?: string;
+
+  /** Video / Audio Call / Chat; set only on virtual appointments */
+  @Column({
+    name: 'Contact_Type',
+    type: 'varchar',
+    length: 20,
+    enum: AppointmentContactTypeEnum,
+    nullable: true,
+  })
+  contactType?: AppointmentContactTypeEnum | null;
+
+  /** Number to reach the patient on (defaults to the patient's phone for audio calls) */
+  @Column({
+    name: 'Contact_Phone',
+    type: 'varchar',
+    length: 20,
+    nullable: true,
+  })
+  contactPhone?: string | null;
+
+  // ---------- Related ----------
+  /** Earlier appointment this one follows up on / relates to (same patient) */
+  @ManyToOne(() => Appointment, (a) => a.relatedAppointments, {
+    nullable: true,
+    onDelete: 'SET NULL',
+  })
+  @JoinColumn({ name: 'Related_Appointment_Id' })
+  relatedAppointment?: Appointment;
+
+  @Column({ name: 'Related_Appointment_Id', type: 'int', nullable: true })
+  relatedAppointmentId?: number | null;
+
+  /** Appointments that point back to this one */
+  @OneToMany(() => Appointment, (a) => a.relatedAppointment)
+  relatedAppointments?: Appointment[];
 
   // ---------- Lifecycle timestamps ----------
   @Column({ name: 'Checked_In_At', type: 'timestamp', nullable: true })

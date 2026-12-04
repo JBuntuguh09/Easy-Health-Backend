@@ -1,15 +1,14 @@
 import { Module } from '@nestjs/common';
-import { MeetingModeService } from './meeting-mode.service';
-import { MeetingModeController } from './meeting-mode.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { CodeCountersModule } from 'src/code-counters/code-counters.module';
 import { MeetingMode } from './entities/meeting-mode.entity';
-import { Staff } from 'src/staff/entities/staff.entity';
+import { MeetingModeController } from './meeting-mode.controller';
+import { MeetingModeService } from './meeting-mode.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([
-    MeetingMode, Staff
-  ])],
+  imports: [TypeOrmModule.forFeature([MeetingMode]), CodeCountersModule],
   controllers: [MeetingModeController],
   providers: [MeetingModeService],
+  exports: [MeetingModeService],
 })
 export class MeetingModeModule {}

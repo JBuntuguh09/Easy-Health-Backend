@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, OmitType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
@@ -9,14 +9,17 @@ import {
   IsOptional,
   IsString,
   IsUrl,
+  Matches,
   Max,
   MaxLength,
   Min,
 } from 'class-validator';
 import {
+  AppointmentContactTypeEnum,
   AppointmentPriorityEnum,
   AppointmentStatusEnum,
   AppointmentTypeEnum,
+  StaffTypeEnum,
   StatusType,
 } from 'src/common/enum/enums.enum';
 
@@ -138,6 +141,39 @@ export class CreateAppointmentDto {
   @MaxLength(500)
   meetingLink?: string;
 
+  @ApiPropertyOptional({
+    enum: AppointmentContactTypeEnum,
+    example: AppointmentContactTypeEnum.VIDEO,
+    description:
+      'How the virtual appointment happens. Implies isVirtual = true; defaults to Video when isVirtual is true',
+  })
+  @IsOptional()
+  @IsEnum(AppointmentContactTypeEnum)
+  contactType?: AppointmentContactTypeEnum;
+
+  @ApiPropertyOptional({
+    example: '+233241234567',
+    description:
+      "Number to reach the patient on. For Audio Call it defaults to the patient's phone",
+  })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\+?[0-9 ()-]{7,20}$/, {
+    message: 'contactPhone must be a valid phone number',
+  })
+  @MaxLength(20)
+  contactPhone?: string;
+
+  @ApiPropertyOptional({
+    example: 10,
+    description:
+      'Earlier appointment of the same patient this one relates to (e.g. a follow-up). Send null on update to unlink',
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  relatedAppointmentId?: number;
+
   @ApiPropertyOptional({ enum: StatusType, example: StatusType.Active })
   @IsOptional()
   @IsEnum(StatusType)
@@ -147,6 +183,67 @@ export class CreateAppointmentDto {
   @IsOptional()
   @IsString()
   createdBy?: string;
+}
+
+/**
+ * POST /appointment/quick — book with a randomly chosen available doctor,
+ * or (bookEmpty = true) with no doctor assigned yet.
+ */
+export class QuickAppointmentDto extends OmitType(CreateAppointmentDto, [
+  'code',
+  'staffId',
+  'startTime',
+  'endTime',
+  'appointmentStatus',
+] as const) {
+  @ApiPropertyOptional({
+    example: false,
+    default: false,
+    description:
+      'true: book with no doctor (assign later). false: assign a random available doctor',
+  })
+  @IsOptional()
+  @IsBoolean()
+  bookEmpty?: boolean;
+
+  @ApiPropertyOptional({
+    example: '2026-12-05T09:30:00Z',
+    description:
+      'Preferred start. With a doctor: only doctors free then are considered. Omit to take the earliest free slot. With bookEmpty: defaults to now',
+  })
+  @IsOptional()
+  @IsDateString()
+  startTime?: string;
+
+  @ApiPropertyOptional({
+    example: '2026-12-05',
+    description:
+      'First day to search when startTime is omitted (defaults to today)',
+  })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'fromDate must be YYYY-MM-DD' })
+  fromDate?: string;
+
+  @ApiPropertyOptional({
+    example: 7,
+    default: 7,
+    description: 'How many days ahead to search when startTime is omitted',
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(30)
+  searchDays?: number;
+
+  @ApiPropertyOptional({
+    enum: StaffTypeEnum,
+    default: StaffTypeEnum.DOCTOR,
+    description: 'Kind of staff to assign',
+  })
+  @IsOptional()
+  @IsEnum(StaffTypeEnum)
+  staffType?: StaffTypeEnum;
 }
 
 /** PATCH /appointment/:id/status */
@@ -259,6 +356,20 @@ export class FilterAppointmentDto {
   )
   @IsBoolean()
   isVirtual?: boolean;
+
+  @ApiPropertyOptional({ enum: AppointmentContactTypeEnum })
+  @IsOptional()
+  @IsEnum(AppointmentContactTypeEnum)
+  contactType?: AppointmentContactTypeEnum;
+
+  @ApiPropertyOptional({
+    example: 10,
+    description: 'Appointments linked to this appointment',
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  relatedAppointmentId?: number;
 
   @ApiPropertyOptional({
     example: '2026-12-01',

@@ -17,6 +17,7 @@ import {
   CancelAppointmentDto,
   CreateAppointmentDto,
   FilterAppointmentDto,
+  QuickAppointmentDto,
   RescheduleAppointmentDto,
   UpdateAppointmentStatusDto,
 } from './dto/create-appointment.dto';
@@ -31,6 +32,15 @@ export class AppointmentController {
   @ApiOperation({ summary: 'Book an appointment' })
   create(@Body() dto: CreateAppointmentDto, @CurrentUser() user: User) {
     return this.appointmentService.create(dto, user);
+  }
+
+  @Post('quick')
+  @ApiOperation({
+    summary:
+      'Quick booking: assign a random available doctor, or none when bookEmpty is true',
+  })
+  quickCreate(@Body() dto: QuickAppointmentDto, @CurrentUser() user: User) {
+    return this.appointmentService.quickCreate(dto, user);
   }
 
   @Get()

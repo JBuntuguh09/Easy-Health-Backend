@@ -98,6 +98,7 @@ export class Staff {
     precision: 12,
     scale: 4,
     default: 0,
+    nullable: true,
   })
   salary?: number;
 
